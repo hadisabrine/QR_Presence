@@ -5,6 +5,10 @@ import { getAuth, signOut } from './auth'
 
 const router = useRouter()
 const accountName = computed(() => getAuth()?.record?.name || getAuth()?.record?.email || 'Enseignant')
+function selectTab(tab) {
+  activeTab.value = tab
+  if (tab === 'Séances') router.push('/seances')
+}
 function logout() {
   signOut()
   router.replace({ name: 'login' })
@@ -26,7 +30,7 @@ const dateLabel = computed(() => new Intl.DateTimeFormat('fr-FR', {
 
       <div class="workspace-label">ESPACE ENSEIGNANT</div>
       <nav class="navigation" aria-label="Navigation principale">
-        <button v-for="tab in tabs" :key="tab" :class="['nav-item', { selected: activeTab === tab }]" @click="activeTab = tab">
+        <button v-for="tab in tabs" :key="tab" :class="['nav-item', { selected: activeTab === tab }]" @click="selectTab(tab)">
           <span class="nav-icon" aria-hidden="true">{{ tab === 'Aperçu' ? '◫' : tab === 'Séances' ? '▦' : '◉' }}</span>
           {{ tab }}
         </button>
@@ -55,7 +59,7 @@ const dateLabel = computed(() => new Intl.DateTimeFormat('fr-FR', {
           <h1>Bonjour, enseignant <span>↗</span></h1>
           <p class="subtitle">Retrouvez vos séances et suivez les présences de vos groupes.</p>
         </div>
-        <button class="primary-button" disabled title="Disponible dans la prochaine étape">
+        <button class="primary-button" @click="router.push('/seances')">
           <span>＋</span> Nouvelle séance
         </button>
       </section>
@@ -90,7 +94,7 @@ const dateLabel = computed(() => new Intl.DateTimeFormat('fr-FR', {
           <div class="empty-art"><span>▦</span><i>✳</i></div>
           <h3>Tout commence ici</h3>
           <p>Créez une séance pour afficher un QR code et enregistrer les présences de votre groupe.</p>
-          <button class="secondary-button" disabled>＋ Créer une séance</button>
+          <button class="secondary-button" @click="router.push('/seances')">＋ Créer une séance</button>
         </div>
       </section>
 

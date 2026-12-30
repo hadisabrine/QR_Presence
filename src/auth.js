@@ -58,3 +58,26 @@ export async function signIn(identity, password) {
 export function isAuthenticated() {
   return Boolean(currentAuth?.token && currentAuth?.record?.id)
 }
+
+export async function apiRequest(path, options = {}) {
+  const headers = new Headers(options.headers || {})
+  if (currentAuth?.token) headers.set('Authorization', currentAuth.token)
+  if (options.body && !(options.body instanceof FormData)) headers.set('Content-Type', 'application/json')
+
+  let response
+  try {
+    response = await fetch(`${API_URL}${path}`, { ...options, headers })
+  } catch {
+    throw new Error('Le serveur local ne répond pas.')
+  }
+  const payload = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    const firstMessage = Object.values(payload.data || {}).find((item) => item?.message)?.message
+    throw new Error(firstMessage || payload.message || 'La requête a échoué.')
+  }
+  return payload
+}
+
+export function getApiUrl() {
+  return API_URL
+}

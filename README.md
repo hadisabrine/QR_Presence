@@ -53,3 +53,9 @@ Cette étape protège la navigation dans le navigateur et conserve la session Po
 4. Lance le client avec `npm run dev` dans un second terminal.
 
 La collection `users` n’autorise pas l’inscription libre. Seul l’administrateur de l’application peut créer, modifier ou désactiver les comptes. Chaque utilisateur peut lire son propre profil; l’administrateur peut lire les profils pour l’administration. Les accès au serveur n’ont pas encore été prouvés par une suite automatisée.
+
+## Étape 4 : séance et pointage
+
+La migration suivante crée `sessions` et `attendance`. Un enseignant peut créer une séance et modifier ses séances; un étudiant ne peut lire qu’une séance ouverte de son groupe. Les écritures de présence directes sont fermées. Le pointage passe par `POST /api/presenceqr/check-in` dans `pb_hooks/`: PocketBase vérifie le rôle, le groupe, l’état de la séance, le code et la plage horaire, puis écrit l’heure serveur. Un index unique bloque une seconde présence du même étudiant à la même séance.
+
+L’adresse du QR doit être joignable depuis le téléphone. Dans `.env`, règle `VITE_PUBLIC_URL` sur l’adresse du poste qui sert Vue sur le réseau local, par exemple `http://192.168.1.20:5173`; règle `VITE_API_URL` sur l’adresse du serveur PocketBase. Redémarre Vite après ces changements. Le code court n’est pas renouvelé automatiquement dans ce MVP.
