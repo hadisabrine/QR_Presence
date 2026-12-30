@@ -8,5 +8,6 @@ import './admin.css'
 import './reference.css'
 import './student.css'
 import './theme.css'
+import './redesign.css'
 
 createApp(App).use(router).mount('#app')

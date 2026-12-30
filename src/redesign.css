@@ -1,0 +1,41 @@
+/* Thème ENSA : bleu nuit, orange et cartes blanches */
+:root{--navy:#0d2b52;--orange:#c96a2b;--blue:#1c4fa8;--canvas:#eef2fa}
+@media(min-width:921px){.app-sidebar{width:220px;border-radius:0 14px 14px 0}.app-main{margin-left:220px}}
+.app-uca{align-self:center;background:#fff;border-radius:14px;padding:8px 12px;margin-bottom:14px}
+.app-uca img{display:block;height:76px}
+.app-brand{justify-content:center;margin:0 0 22px;padding-bottom:14px;border-bottom:1px solid #ffffff26}
+.app-nav-link{font-size:14px}
+.app-nav-link.active{background:var(--orange)}
+.content-card,.stat-card,.panel{background:#fff;border:1px solid #e3e9f3;border-radius:14px;box-shadow:0 8px 24px #1831540f}
+.content-card h2,.panel h2{font-size:16px;color:var(--navy);margin:0 0 12px}
+.primary-button{background:var(--navy);border-color:var(--navy);color:#fff}
+.primary-button:hover{background:var(--blue)}
+/* en-tête des autres pages, comme la bannière */
+.app-content>*>:first-child:not(.banner):not(.content-card):not(.stats-grid):not(.reference-grid){background:linear-gradient(105deg,#0d2b52,#1c4f8f);color:#fff;border-radius:14px;padding:24px 28px;border-bottom:4px solid var(--orange)}
+.app-content>*>:first-child:not(.banner):not(.content-card) :is(h1,p){color:#fff}
+.dash{display:grid;gap:16px}
+.banner{min-height:200px;border-radius:14px;padding:44px 32px;color:#fff;border-bottom:5px solid var(--orange);background:linear-gradient(90deg,#0d2b52 34%,#0d2b5200 68%),var(--photo) right center/65% 100% no-repeat,#0d2b52}
+.banner h1{margin:0 0 8px;font-size:28px;color:#fff}
+.banner p{margin:0;max-width:340px;line-height:1.5}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.kpis article{display:flex;gap:14px;align-items:center;padding:16px}
+.kpis i{width:50px;height:50px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;font-style:normal;font-size:22px}
+.kpis i.o{background:var(--orange)}.kpis i.g{background:#2b7a52}
+.kpis span{display:block;font-size:13px}.kpis b{font-size:30px;color:var(--navy)}
+.row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.row .panel{padding:18px}
+.dash svg{width:100%}.dash text{font-size:12px;fill:#5b6b85;text-anchor:middle}
+.area{fill:#1c4fa81f}.curve{fill:none;stroke:var(--blue);stroke-width:2.5}.dash circle{fill:var(--blue)}
+.qr-panel{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:center;padding:20px;border-radius:14px;background:var(--navy);color:#fff;border-bottom:5px solid var(--orange)}
+.qr-panel img{width:160px;border-radius:10px}.qr-panel h2{margin:0 0 6px;font-size:18px;color:#fff}.qr-panel a{color:#ffb074;font-weight:700}
+.dash ul{list-style:none;margin:0;padding:0}.dash li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid #e8edf5;font-size:13px}
+.dash li small{color:#6b7a92;white-space:nowrap}
+.login-visual{background:linear-gradient(#0d2b5266,#0d2b52e6),var(--photo) center/cover;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:32px;min-height:220px;border-bottom:6px solid var(--orange)}
+.login-visual h2{font-size:34px;margin:0;color:#fff}.login-visual h2 span{color:#ff9a4a}
+.login-logo{width:100%;max-width:400px;display:block;margin:0 auto 24px}
+@media(max-width:1000px){.kpis{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr}}
+@media(max-width:920px){.app-uca{display:none}}
+@media(max-width:760px){.banner{background:linear-gradient(#0d2b52cc,#0d2b52cc),var(--photo) center/cover}}
+@media(max-width:520px){.kpis{grid-template-columns:1fr}}
+.checkin-page,.role-home{background:linear-gradient(#0d2b52d9,#0d2b52d9),url(./assets/ecole.webp) center/cover;min-height:100vh}
+.checkin-card,.role-panel{border-top:6px solid var(--orange)}

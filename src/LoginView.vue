@@ -2,6 +2,8 @@
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { signIn } from './auth'
+import ecole from './assets/ecole.webp'
+import logo from './assets/ensa-logo.png'
 
 const route = useRoute()
 const router = useRouter()
@@ -28,14 +30,12 @@ async function submit() {
 <template>
   <main class="login-page">
     <section class="login-card">
-      <aside class="login-visual">
-        <a class="brand login-brand" href="/connexion"><span class="brand-mark">P<span>QR</span></span><span>présence<span class="brand-light">QR</span></span></a>
-        <div class="login-visual-copy"><p class="eyebrow">LA PRÉSENCE EN UN SCAN</p><h2>Un suivi simple,<br />pour chaque séance.</h2><p>Retrouve ton espace et pointe en quelques secondes.</p></div>
-        <div class="login-visual-qr" aria-hidden="true"><span>▦</span><i></i><i></i></div>
-        <p class="login-campus-label">PLATEFORME UNIVERSITAIRE · PRÉSENCEQR</p>
+      <aside class="login-visual" :style="{ '--photo': `url(${ecole})` }">
+        <h2>présence<span>QR</span></h2>
+        <p>Un scan suffit pour pointer votre présence.</p>
       </aside>
       <div class="login-form-panel">
-        <p class="eyebrow">ACCÈS À L’APPLICATION</p>
+        <img class="login-logo" :src="logo" alt="École Nationale des Sciences Appliquées de Safi" />
         <h1>Bienvenue</h1>
         <p class="login-copy">Connecte-toi avec le compte fourni par l’administration de ton établissement.</p>
         <form class="login-form" @submit.prevent="submit">

@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getAuth, signOut } from './auth'
+import uca from './assets/uca.png'
 
 defineProps({ section: { type: String, default: '' } })
 
@@ -33,8 +34,8 @@ function logout() {
 <template>
   <div class="app-shell">
     <aside class="app-sidebar">
+      <span class="app-uca"><img :src="uca" alt="Université Cadi Ayyad" /></span>
       <RouterLink class="app-brand" to="/" aria-label="PrésenceQR accueil">
-        <span class="app-logo">P<span>QR</span></span>
         <span class="app-brand-name">présence<span>QR</span></span>
       </RouterLink>
       <p class="app-sidebar-label">ESPACE {{ roleLabel.toUpperCase() }}</p>
