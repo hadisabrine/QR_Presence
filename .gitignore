@@ -5,3 +5,6 @@ work/
 .env.*
 !.env.example
 *.log
+pb_data/
+pocketbase/
+/outputs/compte-enseignant-test.csv
