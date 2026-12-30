@@ -14,7 +14,9 @@ const selected = ref(null)
 const qrImage = ref('')
 const roster = ref([])
 const rosterSession = ref(null)
-const form = ref({ moduleName: '', groupName: '', startsAt: '', endsAt: '' })
+const modules = ref([])
+const groups = ref([])
+const form = ref({ module: '', group: '', startsAt: '', endsAt: '' })
 
 async function loadSessions() {
   loading.value = true
@@ -29,6 +31,19 @@ async function loadSessions() {
   }
 }
 
+async function loadReference() {
+  try {
+    const [moduleResult, groupResult] = await Promise.all([
+      apiRequest('/api/collections/modules/records?sort=name&perPage=100'),
+      apiRequest('/api/collections/groups/records?sort=name&perPage=100'),
+    ])
+    modules.value = moduleResult.items || []
+    groups.value = groupResult.items || []
+  } catch (cause) {
+    error.value = cause.message
+  }
+}
+
 function makeCode() {
   return String(Math.floor(100000 + Math.random() * 900000))
 }
@@ -40,7 +55,10 @@ async function createSession() {
     await apiRequest('/api/collections/sessions/records', {
       method: 'POST',
       body: JSON.stringify({
-        ...form.value,
+        module: form.value.module,
+        group: form.value.group,
+        moduleName: modules.value.find((item) => item.id === form.value.module)?.name || '',
+        groupName: groups.value.find((item) => item.id === form.value.group)?.name || '',
         teacher: getAuth().record.id,
         status: 'planned',
         shortCode: makeCode(),
@@ -48,7 +66,7 @@ async function createSession() {
         endsAt: new Date(form.value.endsAt).toISOString(),
       }),
     })
-    form.value = { moduleName: '', groupName: '', startsAt: '', endsAt: '' }
+    form.value = { module: '', group: '', startsAt: '', endsAt: '' }
     await loadSessions()
   } catch (cause) {
     error.value = cause.message
@@ -134,7 +152,9 @@ function formatDate(value) {
   return new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
 }
 
-onMounted(loadSessions)
+onMounted(async () => {
+  await Promise.all([loadSessions(), loadReference()])
+})
 </script>
 
 <template>
@@ -151,8 +171,8 @@ onMounted(loadSessions)
       <section class="content-card create-card">
         <div class="card-heading"><div><h2>Créer une séance</h2><p>Choisis le module, le groupe et les horaires.</p></div></div>
         <form class="session-form" @submit.prevent="createSession">
-          <label>Module<input v-model="form.moduleName" required maxlength="120" placeholder="Ex. Développement web" /></label>
-          <label>Groupe<input v-model="form.groupName" required maxlength="80" placeholder="Ex. GI2-G1" /></label>
+          <label>Module<select v-model="form.module" required><option disabled value="">Choisir un module</option><option v-for="module in modules" :key="module.id" :value="module.id">{{ module.code }} · {{ module.name }}</option></select></label>
+          <label>Groupe<select v-model="form.group" required><option disabled value="">Choisir un groupe</option><option v-for="group in groups" :key="group.id" :value="group.id">{{ group.code }} · {{ group.name }}</option></select></label>
           <label>Début<input v-model="form.startsAt" type="datetime-local" required /></label>
           <label>Fin<input v-model="form.endsAt" type="datetime-local" required /></label>
           <button class="primary-button" :disabled="saving">{{ saving ? 'Création…' : 'Créer la séance' }}</button>

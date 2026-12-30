@@ -8,6 +8,45 @@ const file = ref(null)
 const busy = ref(false)
 const error = ref('')
 const report = ref(null)
+const groups = ref([])
+const modules = ref([])
+const teachers = ref([])
+const groupForm = ref({ code: '', name: '' })
+const moduleForm = ref({ code: '', name: '', teachers: [] })
+const referenceError = ref('')
+
+async function loadReference() {
+  try {
+    const [groupResult, moduleResult, teacherResult] = await Promise.all([
+      apiRequest('/api/collections/groups/records?sort=name&perPage=100'),
+      apiRequest('/api/collections/modules/records?sort=name&perPage=100'),
+      apiRequest('/api/collections/users/records?filter=role%3D%22teacher%22&sort=name&perPage=200'),
+    ])
+    groups.value = groupResult.items || []
+    modules.value = moduleResult.items || []
+    teachers.value = teacherResult.items || []
+  } catch (cause) {
+    referenceError.value = cause.message
+  }
+}
+
+async function createGroup() {
+  referenceError.value = ''
+  try {
+    await apiRequest('/api/collections/groups/records', { method: 'POST', body: JSON.stringify(groupForm.value) })
+    groupForm.value = { code: '', name: '' }
+    await loadReference()
+  } catch (cause) { referenceError.value = cause.message }
+}
+
+async function createModule() {
+  referenceError.value = ''
+  try {
+    await apiRequest('/api/collections/modules/records', { method: 'POST', body: JSON.stringify(moduleForm.value) })
+    moduleForm.value = { code: '', name: '', teachers: [] }
+    await loadReference()
+  } catch (cause) { referenceError.value = cause.message }
+}
 
 function pickFile(event) {
   file.value = event.target.files?.[0] || null
@@ -47,6 +86,8 @@ function logout() {
   signOut()
   router.replace({ name: 'login' })
 }
+
+loadReference()
 </script>
 
 <template>
@@ -77,5 +118,17 @@ function logout() {
       </tbody></table></div>
       <p class="report-note">Remets les mots de passe initiaux aux personnes concernées puis supprime ou protège ce rapport. Il ne faut pas l’ajouter au dépôt Git.</p>
     </section>
+
+    <section class="reference-grid">
+      <section class="content-card reference-card"><div class="card-heading"><div><h2>Groupes</h2><p>Référentiel utilisé pour les séances et les étudiants.</p></div></div>
+        <form class="reference-form" @submit.prevent="createGroup"><label>Code<input v-model="groupForm.code" required maxlength="24" placeholder="GI2-G1" /></label><label>Nom<input v-model="groupForm.name" required maxlength="80" placeholder="Génie informatique 2, groupe 1" /></label><button class="primary-button">Ajouter le groupe</button></form>
+        <ul class="reference-list"><li v-for="group in groups" :key="group.id"><strong>{{ group.code }}</strong><span>{{ group.name }}</span></li></ul>
+      </section>
+      <section class="content-card reference-card"><div class="card-heading"><div><h2>Modules et enseignants</h2><p>Un enseignant ne peut ouvrir que les modules qui lui sont rattachés.</p></div></div>
+        <form class="reference-form" @submit.prevent="createModule"><label>Code<input v-model="moduleForm.code" required maxlength="24" placeholder="WEB201" /></label><label>Nom<input v-model="moduleForm.name" required maxlength="120" placeholder="Développement web" /></label><fieldset><legend>Enseignants autorisés</legend><label v-for="teacher in teachers" :key="teacher.id" class="teacher-option"><input v-model="moduleForm.teachers" type="checkbox" :value="teacher.id" /> {{ teacher.name || teacher.email }}</label><p v-if="!teachers.length" class="reference-empty">Importe d’abord des comptes teacher dans le CSV.</p></fieldset><button class="primary-button" :disabled="!moduleForm.teachers.length">Ajouter le module</button></form>
+        <ul class="reference-list"><li v-for="module in modules" :key="module.id"><strong>{{ module.code }}</strong><span>{{ module.name }}</span></li></ul>
+      </section>
+    </section>
+    <p v-if="referenceError" class="session-error" role="alert">{{ referenceError }}</p>
   </main>
 </template>

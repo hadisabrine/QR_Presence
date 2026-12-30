@@ -68,6 +68,10 @@ Depuis une séance ouverte, l’enseignant actualise la liste de l’effectif, v
 
 L’administrateur peut importer un CSV depuis `/administration`. En-têtes acceptés : `name,email,group,role` ou `nom,adresse e-mail,groupe,rôle`. Le rôle est facultatif et vaut `student` par défaut. Un groupe est exigé pour chaque étudiant. Le rapport donne un motif par ligne refusée et un mot de passe initial uniquement pour les comptes nouvellement créés; remets-le à la personne puis protège/supprime le rapport.
 
+## Étape 7 : référentiel de modules et groupes
+
+Dans `/administration`, l’administrateur ajoute des groupes et des modules, puis rattache un ou plusieurs comptes teacher à chaque module. La création d’une séance demande un module et un groupe existants. La règle serveur vérifie que l’enseignant est rattaché au module avant d’autoriser la séance. Les étudiants importés dans le CSV doivent garder un `group` qui correspond exactement au nom d’un groupe créé ici.
+
 ## Limites de la version MVP
 
 La remise complète du cahier des charges nécessite encore les tests automatisés des règles d’accès contre PocketBase, les collections de référentiel (modules/groupes) et leurs associations, l’import CSV, les changements de mot de passe, l’historique étudiant, le temps réel, les justifications, les bilans, le modèle IA entraîné/évalué, la sauvegarde/restauration et l’essai d’installation sur une machine neuve. Le flux ci-dessus doit d’abord être essayé avec une instance PocketBase avant toute donnée réelle.
