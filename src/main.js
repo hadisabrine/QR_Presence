@@ -7,5 +7,6 @@ import './sessions.css'
 import './admin.css'
 import './reference.css'
 import './student.css'
+import './theme.css'
 
 createApp(App).use(router).mount('#app')

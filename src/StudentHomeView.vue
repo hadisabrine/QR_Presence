@@ -1,9 +1,8 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { apiRequest, getAuth, signOut } from './auth'
+import { apiRequest, getAuth } from './auth'
+import AppShell from './AppShell.vue'
 
-const router = useRouter()
 const auth = getAuth()
 const history = ref([])
 const loading = ref(true)
@@ -70,11 +69,6 @@ async function checkInByCode() {
   }
 }
 
-function logout() {
-  signOut()
-  router.replace({ name: 'login' })
-}
-
 function formatDate(value) {
   return new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
 }
@@ -83,8 +77,9 @@ onMounted(loadHistory)
 </script>
 
 <template>
-  <main class="student-page">
-    <header class="student-header"><div><p class="eyebrow">PRÉSENCEQR · ESPACE ÉTUDIANT</p><h1>Bonjour, {{ studentName }}</h1><p>Groupe : {{ auth.record.groupName || 'Non renseigné' }}</p></div><div class="student-actions"><button class="logout-link" @click="logout">Déconnexion</button></div></header>
+  <AppShell section="Espace étudiant">
+  <div class="student-page">
+    <header class="student-header"><div><p class="eyebrow">ESPACE ÉTUDIANT</p><h1>Bonjour, {{ studentName }}</h1><p>Groupe : {{ auth.record.groupName || 'Non renseigné' }}</p></div><div class="student-group-badge">{{ auth.record.groupName || 'Groupe à définir' }}</div></header>
 
     <section class="content-card manual-checkin"><div class="card-heading"><div><h2>Pointer avec un code court</h2><p>Saisis le code affiché par ton enseignant si tu ne peux pas scanner le QR.</p></div></div><form class="manual-code-form" @submit.prevent="checkInByCode"><input v-model="shortCode" inputmode="numeric" minlength="6" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required aria-label="Code court de la séance"/><button class="primary-button">Confirmer ma présence</button></form><p v-if="pointageMessage" class="checkin-message" role="status">{{ pointageMessage }}</p></section>
 
@@ -96,5 +91,6 @@ onMounted(loadHistory)
     <section class="content-card password-card"><div class="card-heading"><div><h2>Changer mon mot de passe</h2><p>Le nouveau mot de passe doit contenir au moins 10 caractères.</p></div></div>
       <form class="password-form" @submit.prevent="changePassword"><label>Mot de passe actuel<input v-model="passwordForm.current" type="password" autocomplete="current-password" required /></label><label>Nouveau mot de passe<input v-model="passwordForm.next" type="password" autocomplete="new-password" minlength="10" required /></label><label>Confirmer le nouveau mot de passe<input v-model="passwordForm.confirm" type="password" autocomplete="new-password" minlength="10" required /></label><p v-if="error" class="session-error" role="alert">{{ error }}</p><p v-if="message" class="password-success" role="status">{{ message }}</p><button class="primary-button" :disabled="saving">{{ saving ? 'Enregistrement…' : 'Mettre à jour' }}</button></form>
     </section>
-  </main>
+  </div>
+  </AppShell>
 </template>

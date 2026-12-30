@@ -1,9 +1,8 @@
 <script setup>
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { apiRequest, signOut } from './auth'
+import { apiRequest } from './auth'
+import AppShell from './AppShell.vue'
 
-const router = useRouter()
 const file = ref(null)
 const busy = ref(false)
 const error = ref('')
@@ -82,19 +81,14 @@ function downloadTemplate() {
   URL.revokeObjectURL(url)
 }
 
-function logout() {
-  signOut()
-  router.replace({ name: 'login' })
-}
-
 loadReference()
 </script>
 
 <template>
-  <main class="admin-page">
+  <AppShell section="Administration">
+  <div class="admin-page">
     <header class="admin-header">
-      <div><p class="eyebrow">PRÉSENCEQR</p><h1>Administration</h1><p>Importe la liste des personnes autorisées à se connecter.</p></div>
-      <button class="logout-link" @click="logout">Déconnexion</button>
+      <div><p class="eyebrow">GESTION DE LA PLATEFORME</p><h1>Administration</h1><p>Gère les comptes, groupes et modules de ton établissement.</p></div>
     </header>
 
     <section class="content-card import-card">
@@ -130,5 +124,6 @@ loadReference()
       </section>
     </section>
     <p v-if="referenceError" class="session-error" role="alert">{{ referenceError }}</p>
-  </main>
+  </div>
+  </AppShell>
 </template>

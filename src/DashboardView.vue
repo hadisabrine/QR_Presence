@@ -1,104 +1,53 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { getAuth, signOut } from './auth'
+import { getAuth } from './auth'
+import AppShell from './AppShell.vue'
 
 const router = useRouter()
-const accountName = computed(() => getAuth()?.record?.name || getAuth()?.record?.email || 'Enseignant')
-function selectTab(tab) {
-  activeTab.value = tab
-  if (tab === 'Séances') router.push('/seances')
-}
-function logout() {
-  signOut()
-  router.replace({ name: 'login' })
-}
-const activeTab = ref('Aperçu')
-const tabs = ['Aperçu', 'Séances', 'Présences']
+const accountName = computed(() => getAuth()?.record?.name || 'enseignant')
 const dateLabel = computed(() => new Intl.DateTimeFormat('fr-FR', {
   weekday: 'long', day: 'numeric', month: 'long',
 }).format(new Date()))
 </script>
 
 <template>
-  <div class="layout">
-    <aside class="sidebar">
-      <a class="brand" href="#" aria-label="PrésenceQR, accueil">
-        <span class="brand-mark">P<span>·</span></span>
-        <span>présence<span class="brand-light">qr</span></span>
-      </a>
-
-      <div class="workspace-label">ESPACE ENSEIGNANT</div>
-      <nav class="navigation" aria-label="Navigation principale">
-        <button v-for="tab in tabs" :key="tab" :class="['nav-item', { selected: activeTab === tab }]" @click="selectTab(tab)">
-          <span class="nav-icon" aria-hidden="true">{{ tab === 'Aperçu' ? '◫' : tab === 'Séances' ? '▦' : '◉' }}</span>
-          {{ tab }}
-        </button>
-      </nav>
-
-      <div class="sidebar-bottom">
-        <span class="server-dot"></span>
-        <div><strong>Serveur de l’école</strong><small>Réseau local</small></div>
-      </div>
-    </aside>
-
-    <main class="main-content">
-      <header class="topbar">
-        <div class="breadcrumb">Espace enseignant <span>/</span> {{ activeTab }}</div>
-        <button class="profile-button" aria-label="Profil de l’enseignant">
-          <span class="avatar">EN</span>
-          <span class="profile-name">{{ accountName }}</span>
-          <span class="chevron">⌄</span>
-        </button>
-        <button class="logout-link" @click="logout">Déconnexion</button>
-      </header>
-
-      <section class="page-heading">
-        <div>
+  <AppShell section="Tableau de bord">
+    <div class="dashboard-page">
+      <section class="welcome-hero">
+        <div class="welcome-copy">
           <p class="eyebrow">{{ dateLabel }}</p>
-          <h1>Bonjour, enseignant <span>↗</span></h1>
-          <p class="subtitle">Retrouvez vos séances et suivez les présences de vos groupes.</p>
+          <h1>Bienvenue sur PrésenceQR <span aria-hidden="true">👋</span></h1>
+          <p>Bonjour {{ accountName }}. Gérez vos séances et suivez les présences de vos groupes avec le pointage QR.</p>
+          <button class="primary-button" @click="router.push('/seances')"><span>＋</span> Créer une séance</button>
         </div>
-        <button class="primary-button" @click="router.push('/seances')">
-          <span>＋</span> Nouvelle séance
-        </button>
+        <div class="hero-decoration" aria-hidden="true"><span class="hero-ring"></span><span class="hero-qr">▦</span><span class="hero-orbit"></span></div>
       </section>
 
-      <section class="notice" aria-label="État du projet">
-        <span class="notice-icon">✳</span>
-        <div><strong>Votre espace est prêt.</strong><span>La connexion sécurisée et les séances seront ajoutées dans les prochaines étapes.</span></div>
-        <span class="notice-step">ÉTAPE 1 / 5</span>
-      </section>
-
-      <section class="stats-grid" aria-label="Indicateurs">
+      <section class="stats-grid dashboard-stats" aria-label="Résumé">
         <article class="stat-card">
-          <div class="stat-top"><span>SÉANCES AUJOURD’HUI</span><span class="stat-icon lavender">▦</span></div>
-          <div class="stat-value">—</div><div class="stat-foot">Aucune donnée chargée</div>
+          <div class="stat-top"><span>SÉANCES</span><span class="stat-icon stat-blue">▦</span></div>
+          <div class="stat-value">À suivre</div><div class="stat-foot">Consultez votre liste de séances</div>
         </article>
         <article class="stat-card">
-          <div class="stat-top"><span>PRÉSENCES</span><span class="stat-icon green">◉</span></div>
-          <div class="stat-value">—</div><div class="stat-foot">En attente de connexion</div>
+          <div class="stat-top"><span>PRÉSENCES</span><span class="stat-icon stat-orange">◉</span></div>
+          <div class="stat-value">En direct</div><div class="stat-foot">Pointage sécurisé par code QR</div>
         </article>
         <article class="stat-card">
-          <div class="stat-top"><span>GROUPES SUIVIS</span><span class="stat-icon peach">⌂</span></div>
-          <div class="stat-value">—</div><div class="stat-foot">Référentiel à configurer</div>
+          <div class="stat-top"><span>VOS GROUPES</span><span class="stat-icon stat-green">♙</span></div>
+          <div class="stat-value">Mes cours</div><div class="stat-foot">Modules rattachés à votre compte</div>
         </article>
       </section>
 
-      <section class="content-card">
-        <div class="card-heading">
-          <div><h2>Vos prochaines séances</h2><p>Les séances apparaîtront ici une fois créées.</p></div>
-          <button class="text-button" disabled>Voir tout <span>→</span></button>
-        </div>
-        <div class="empty-state">
-          <div class="empty-art"><span>▦</span><i>✳</i></div>
-          <h3>Tout commence ici</h3>
-          <p>Créez une séance pour afficher un QR code et enregistrer les présences de votre groupe.</p>
-          <button class="secondary-button" @click="router.push('/seances')">＋ Créer une séance</button>
+      <section class="content-card dashboard-next-card">
+        <div class="card-heading"><div><h2>Commencer une séance</h2><p>Ouvrez une séance pour afficher le QR code et suivre les arrivées.</p></div><span class="card-heading-icon">↗</span></div>
+        <div class="dashboard-action-row">
+          <div class="action-symbol">▦</div>
+          <div><strong>Votre espace enseignant est prêt</strong><p>Choisissez un module, un groupe et les horaires dans la page Séances.</p></div>
+          <button class="secondary-button" @click="router.push('/seances')">Voir les séances <span>→</span></button>
         </div>
       </section>
-
-      <footer>PrésenceQR <span>·</span> Prototype local — aucune donnée réelle n’est encore enregistrée.</footer>
-    </main>
-  </div>
+      <p class="dashboard-note">PrésenceQR <span>·</span> Les présences sont enregistrées sur le serveur configuré par l’établissement.</p>
+    </div>
+  </AppShell>
 </template>

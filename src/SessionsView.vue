@@ -1,10 +1,9 @@
 <script setup>
 import QRCode from 'qrcode'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { apiRequest, getApiUrl, getAuth, getPocketBaseClient } from './auth'
+import AppShell from './AppShell.vue'
 
-const router = useRouter()
 const publicUrl = import.meta.env.VITE_PUBLIC_URL || window.location.origin
 const sessions = ref([])
 const loading = ref(true)
@@ -215,10 +214,10 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <main class="sessions-page">
+  <AppShell section="Séances">
+  <div class="sessions-page">
     <header class="sessions-header">
-      <button class="back-link" @click="router.push('/')">← Tableau de bord</button>
-      <p class="eyebrow">ESPACE ENSEIGNANT</p>
+      <p class="eyebrow">GESTION DES PRÉSENCES</p>
       <h1>Séances</h1>
       <p class="sessions-copy">Crée une séance puis ouvre le pointage pour afficher le QR code.</p>
     </header>
@@ -267,5 +266,6 @@ onBeforeUnmount(() => {
       <div class="qr-actions"><button class="text-button" @click="selected = null">Fermer</button><button class="text-button danger-link" @click="closeSession">Clôturer la séance</button></div>
     </section>
     <small class="api-note">API configurée : {{ getApiUrl() }}</small>
-  </main>
+  </div>
+  </AppShell>
 </template>
