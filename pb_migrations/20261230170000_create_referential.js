@@ -1,4 +1,5 @@
 migrate((app) => {
+  const users = app.findCollectionByNameOrId('users')
   const groups = new Collection({
     type: 'base',
     name: 'groups',
@@ -26,7 +27,7 @@ migrate((app) => {
     fields: [
       { type: 'text', name: 'name', required: true, max: 120 },
       { type: 'text', name: 'code', required: true, max: 24 },
-      { type: 'relation', name: 'teachers', required: true, collectionId: 'users', cascadeDelete: false, maxSelect: 100 },
+      { type: 'relation', name: 'teachers', required: true, collectionId: users.id, cascadeDelete: false, maxSelect: 100 },
     ],
     indexes: ['CREATE UNIQUE INDEX idx_modules_code ON modules (code)'],
   })

@@ -1,4 +1,5 @@
 migrate((app) => {
+  const users = app.findCollectionByNameOrId('users')
   const sessions = new Collection({
     type: 'base',
     name: 'sessions',
@@ -10,7 +11,7 @@ migrate((app) => {
     fields: [
       { type: 'text', name: 'moduleName', required: true, max: 120 },
       { type: 'text', name: 'groupName', required: true, max: 80 },
-      { type: 'relation', name: 'teacher', required: true, collectionId: 'users', cascadeDelete: false, maxSelect: 1 },
+      { type: 'relation', name: 'teacher', required: true, collectionId: users.id, cascadeDelete: false, maxSelect: 1 },
       { type: 'date', name: 'startsAt', required: true },
       { type: 'date', name: 'endsAt', required: true },
       { type: 'text', name: 'shortCode', required: true, min: 6, max: 6 },
@@ -33,7 +34,7 @@ migrate((app) => {
     deleteRule: null,
     fields: [
       { type: 'relation', name: 'session', required: true, collectionId: sessions.id, cascadeDelete: false, maxSelect: 1 },
-      { type: 'relation', name: 'student', required: true, collectionId: 'users', cascadeDelete: false, maxSelect: 1 },
+      { type: 'relation', name: 'student', required: true, collectionId: users.id, cascadeDelete: false, maxSelect: 1 },
       { type: 'date', name: 'checkedAt', required: true },
     ],
     indexes: [

@@ -76,6 +76,10 @@ Dans `/administration`, l’administrateur ajoute des groupes et des modules, pu
 
 L’étudiant peut pointer avec le code court depuis son accueil, consulter son historique personnel et changer son mot de passe en fournissant l’ancien. La règle d’accès au profil autorise les requêtes de l’étudiant qui ne modifient ni son nom, ni son e-mail, ni son rôle, ni son groupe, ni son état actif. L’historique ne renvoie que ses propres présences.
 
+## Tests des contrôles d’accès
+
+Télécharge PocketBase v0.44.0 pour ton système et place l’exécutable dans `pocketbase/` (ce dossier n’est pas versionné). Lance ensuite `npm run test:access`. Le script crée une base temporaire, applique les migrations, démarre PocketBase sur un port libre et supprime cette base à la fin. Sur Windows, le nom attendu est `pocketbase/pocketbase.exe`; tu peux aussi définir `POCKETBASE_BIN` pour pointer vers un autre emplacement.
+
 ## Limites de la version MVP
 
 La remise complète du cahier des charges nécessite encore les tests automatisés des règles d’accès contre PocketBase, les collections de référentiel (modules/groupes) et leurs associations, l’import CSV, les changements de mot de passe, l’historique étudiant, le temps réel, les justifications, les bilans, le modèle IA entraîné/évalué, la sauvegarde/restauration et l’essai d’installation sur une machine neuve. Le flux ci-dessus doit d’abord être essayé avec une instance PocketBase avant toute donnée réelle.
