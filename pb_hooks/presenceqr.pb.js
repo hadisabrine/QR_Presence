@@ -28,21 +28,31 @@ routerAdd('POST', '/api/presenceqr/check-in', (e) => {
   const now = new Date()
   const startsAt = new Date(session.get('startsAt'))
   const endsAt = new Date(session.get('endsAt'))
-  if (Number.isNaN(startsAt.getTime()) || Number.isNaN(endsAt.getTime()) || now < startsAt || now > endsAt) {
+  if (Number.isNaN(startsAt.getTime()) || Number.isNaN(endsAt.getTime()) || endsAt <= startsAt || now < startsAt) {
     throw new BadRequestError('La séance est hors de sa plage horaire.')
   }
+  const graceMinutes = Number(session.get('graceMinutes') || 0)
+  const closesAt = new Date(endsAt.getTime() + graceMinutes * 60_000)
+  if (now > closesAt) {
+    session.set('status', 'closed')
+    e.app.save(session)
+    throw new BadRequestError('La séance est clôturée.')
+  }
 
+  const lateAfterMinutes = Number(session.get('lateAfterMinutes') || 0)
+  const attendanceStatus = now > new Date(startsAt.getTime() + lateAfterMinutes * 60_000) ? 'late' : 'present'
   const record = new Record(e.app.findCollectionByNameOrId('attendance'))
   record.set('session', session.id)
   record.set('student', e.auth.id)
   record.set('checkedAt', now.toISOString())
+  record.set('status', attendanceStatus)
   try {
     e.app.save(record)
   } catch {
     throw new BadRequestError('Ta présence est déjà enregistrée.')
   }
 
-  return e.json(200, { success: true, checkedAt: record.get('checkedAt') })
+  return e.json(200, { success: true, checkedAt: record.get('checkedAt'), status: attendanceStatus })
 }, $apis.requireAuth())
 
 routerAdd('GET', '/api/presenceqr/sessions/{sessionId}/roster', (e) => {
@@ -78,7 +88,7 @@ routerAdd('GET', '/api/presenceqr/sessions/{sessionId}/roster', (e) => {
   )
   const presentByStudent = {}
   for (const record of attendance) {
-    presentByStudent[record.get('student')] = record.get('checkedAt')
+    presentByStudent[record.get('student')] = { checkedAt: record.get('checkedAt'), status: record.get('status') || 'present' }
   }
 
   return e.json(200, {
@@ -87,10 +97,28 @@ routerAdd('GET', '/api/presenceqr/sessions/{sessionId}/roster', (e) => {
       id: student.id,
       name: student.get('name'),
       email: student.get('email'),
-      checkedAt: presentByStudent[student.id] || null,
+      checkedAt: presentByStudent[student.id]?.checkedAt || null,
+      status: presentByStudent[student.id]?.status || null,
     })),
   })
 }, $apis.requireAuth())
+
+cronAdd('presenceqr-close-expired-sessions', '* * * * *', () => {
+  const openSessions = $app.findRecordsByFilter('sessions', 'status = {:status}', '', 0, 0, { status: 'open' })
+  const now = Date.now()
+  for (const session of openSessions) {
+    const endsAt = new Date(session.get('endsAt')).getTime()
+    const graceMinutes = Number(session.get('graceMinutes') || 0)
+    if (!Number.isNaN(endsAt) && now > endsAt + graceMinutes * 60_000) {
+      try {
+        session.set('status', 'closed')
+        $app.save(session)
+      } catch (error) {
+        console.log('Failed to auto-close session', session.id, error)
+      }
+    }
+  }
+})
 
 function parseCsv(text) {
   const rows = []

@@ -23,7 +23,7 @@ const riskSession = ref(null)
 const riskThreshold = ref(0.4)
 const riskError = ref('')
 const riskLoading = ref(false)
-const form = ref({ module: '', group: '', startsAt: '', endsAt: '' })
+const form = ref({ module: '', group: '', startsAt: '', endsAt: '', graceMinutes: 5, lateAfterMinutes: 10 })
 
 async function loadSessions() {
   loading.value = true
@@ -92,6 +92,8 @@ async function createSession() {
         group: form.value.group,
         moduleName: modules.value.find((item) => item.id === form.value.module)?.name || '',
         groupName: groups.value.find((item) => item.id === form.value.group)?.name || '',
+        graceMinutes: Number(form.value.graceMinutes),
+        lateAfterMinutes: Number(form.value.lateAfterMinutes),
         teacher: getAuth().record.id,
         status: 'planned',
         shortCode: makeCode(),
@@ -99,7 +101,7 @@ async function createSession() {
         endsAt: new Date(form.value.endsAt).toISOString(),
       }),
     })
-    form.value = { module: '', group: '', startsAt: '', endsAt: '' }
+    form.value = { module: '', group: '', startsAt: '', endsAt: '', graceMinutes: 5, lateAfterMinutes: 10 }
     await loadSessions()
   } catch (cause) {
     error.value = cause.message
@@ -193,7 +195,7 @@ async function exportPdf() {
   for (const student of roster.value) {
     if (y > 275) { pdf.addPage(); y = 20 }
     pdf.text(String(student.name || student.email).slice(0, 50), 18, y)
-    pdf.text(student.checkedAt ? 'Present' : 'Absent', 125, y)
+    pdf.text(student.checkedAt ? (student.status === 'late' ? 'En retard' : 'Present') : 'Absent', 125, y)
     if (student.checkedAt) pdf.text(new Date(student.checkedAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }), 155, y)
     y += 7
   }
@@ -230,6 +232,8 @@ onBeforeUnmount(() => {
           <label>Groupe<select v-model="form.group" required><option disabled value="">Choisir un groupe</option><option v-for="group in groups" :key="group.id" :value="group.id">{{ group.code }} · {{ group.name }}</option></select></label>
           <label>Début<input v-model="form.startsAt" type="datetime-local" required /></label>
           <label>Fin<input v-model="form.endsAt" type="datetime-local" required /></label>
+          <label>Délai de grâce après la fin (minutes)<input v-model.number="form.graceMinutes" type="number" min="0" max="60" required /></label>
+          <label>Seuil de retard après le début (minutes)<input v-model.number="form.lateAfterMinutes" type="number" min="0" max="180" required /></label>
           <button class="primary-button" :disabled="saving">{{ saving ? 'Création…' : 'Créer la séance' }}</button>
         </form>
       </section>
@@ -258,7 +262,7 @@ onBeforeUnmount(() => {
 
     <section v-if="selected" class="qr-panel">
       <div class="qr-content"><div><p class="eyebrow">POINTAGE OUVERT</p><h2>{{ selected.moduleName }} · {{ selected.groupName }}</h2><p>Scanne le QR code ou saisis le code court <strong>{{ selected.shortCode }}</strong> sur l’écran de pointage.</p><img :src="qrImage" alt="QR code de pointage de la séance" /></div>
-        <section class="roster"><div class="roster-heading"><h3>Feuille de présence</h3><button class="secondary-button" @click="loadRoster()">Actualiser</button></div><p class="live-status"><span class="server-dot"></span>{{ liveStatus }}</p><p class="roster-count">{{ roster.filter((student) => student.checkedAt).length }} présents sur {{ roster.length }}</p><div v-for="student in roster" :key="student.id" class="roster-row"><span>{{ student.name || student.email }}</span><small>{{ student.checkedAt ? `Présent · ${new Date(student.checkedAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : 'Absent' }}</small></div><button class="primary-button export-button" @click="exportPdf">Exporter en PDF</button></section>
+        <section class="roster"><div class="roster-heading"><h3>Feuille de présence</h3><button class="secondary-button" @click="loadRoster()">Actualiser</button></div><p class="live-status"><span class="server-dot"></span>{{ liveStatus }}</p><p class="roster-count">{{ roster.filter((student) => student.checkedAt).length }} présents sur {{ roster.length }}</p><div v-for="student in roster" :key="student.id" class="roster-row"><span>{{ student.name || student.email }}</span><small>{{ student.checkedAt ? `${student.status === 'late' ? 'En retard' : 'Présent'} · ${new Date(student.checkedAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : 'Absent' }}</small></div><button class="primary-button export-button" @click="exportPdf">Exporter en PDF</button></section>
       </div>
       <div class="qr-actions"><button class="text-button" @click="selected = null">Fermer</button><button class="text-button danger-link" @click="closeSession">Clôturer la séance</button></div>
     </section>

@@ -99,7 +99,8 @@ test('server access rules protect account and attendance data', async () => {
     const sessionBody = {
       module: module.id, group: group.id, moduleName: module.name, groupName: group.name,
       teacher: teacher.id, status: 'open', shortCode: '481206',
-      startsAt: new Date(Date.now() - 60_000).toISOString(), endsAt: new Date(Date.now() + 3_600_000).toISOString(),
+      startsAt: new Date(Date.now() - 30 * 60_000).toISOString(), endsAt: new Date(Date.now() + 3_600_000).toISOString(),
+      graceMinutes: 5, lateAfterMinutes: 10,
     }
     const session = await createRecord('sessions', sessionBody, teacherToken)
     const { response: unassignedSession } = await request('/api/collections/sessions/records', {
@@ -108,8 +109,9 @@ test('server access rules protect account and attendance data', async () => {
     })
     assert.equal(unassignedSession.ok, false, 'teachers must not create sessions for modules they do not teach')
 
-    const { response: checkIn } = await request('/api/presenceqr/check-in', { method: 'POST', token: studentToken, body: { sessionId: session.id, shortCode: '481206' } })
+    const { response: checkIn, payload: checkInPayload } = await request('/api/presenceqr/check-in', { method: 'POST', token: studentToken, body: { sessionId: session.id, shortCode: '481206' } })
     assert.equal(checkIn.ok, true, 'a student in the group can check in')
+    assert.equal(checkInPayload.status, 'late', 'check-ins after the configured threshold are marked late')
     const { response: duplicate } = await request('/api/presenceqr/check-in', { method: 'POST', token: studentToken, body: { sessionId: session.id, shortCode: '481206' } })
     assert.equal(duplicate.ok, false, 'duplicate check-ins must be rejected')
 
@@ -124,6 +126,15 @@ test('server access rules protect account and attendance data', async () => {
     const ownerRiskInputs = await request(`/api/presenceqr/sessions/${session.id}/risk-inputs`, { token: teacherToken })
     assert.equal(ownerRiskInputs.response.ok, true)
     assert.equal(ownerRiskInputs.payload.students.length, 2, 'only the session owner receives the risk inputs for their group')
+
+    const expiredSession = await createRecord('sessions', {
+      ...sessionBody, shortCode: '481208', startsAt: new Date(Date.now() - 3_600_000).toISOString(),
+      endsAt: new Date(Date.now() - 60_000).toISOString(), graceMinutes: 0, lateAfterMinutes: 10,
+    }, teacherToken)
+    const expiredCheckIn = await request('/api/presenceqr/check-in', { method: 'POST', token: studentToken, body: { sessionId: expiredSession.id, shortCode: '481208' } })
+    assert.equal(expiredCheckIn.response.ok, false, 'check-in is rejected after the grace period')
+    const closedSession = await request(`/api/collections/sessions/records/${expiredSession.id}`, { token: teacherToken })
+    assert.equal(closedSession.payload.status, 'closed', 'an expired session is closed during check-in')
 
     const { response: passwordChange } = await request(`/api/collections/users/records/${student.id}`, {
       method: 'PATCH', token: studentToken,

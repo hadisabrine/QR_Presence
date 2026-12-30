@@ -88,4 +88,4 @@ Télécharge PocketBase v0.44.0 pour ton système et place l’exécutable dans 
 
 ## Limites de la version MVP
 
-La remise complète du cahier des charges nécessite encore les justifications d’absence, les bilans avancés, le calcul des fausses alertes après résultats réels, une fermeture automatique après délai de grâce, un test automatisé du canal temps réel, la sauvegarde/restauration, le dossier de justification et l’essai d’installation sur une machine neuve. Le flux ci-dessus doit être essayé sur le réseau de l’école avant toute donnée réelle.
+Les sessions acceptent un délai de grâce et un seuil de retard configurables. Le serveur marque les présences tardives, refuse les pointages après la grâce et ferme les sessions expirées chaque minute. La remise complète du cahier des charges nécessite encore les justifications d’absence, les bilans avancés, le calcul des fausses alertes après résultats réels, un test automatisé du canal temps réel, la sauvegarde/restauration, le dossier de justification et l’essai d’installation sur une machine neuve. Le flux ci-dessus doit être essayé sur le réseau de l’école avant toute donnée réelle.
