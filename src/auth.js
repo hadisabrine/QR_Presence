@@ -1,6 +1,8 @@
 import PocketBase from 'pocketbase'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8090'
+// Use the current app origin so PocketBase requests go through Vite's /api
+// proxy locally and through the same proxy when the app is opened by tunnel.
+const API_URL = import.meta.env.VITE_API_URL || window.location.origin
 const STORAGE_KEY = 'presenceqr-auth'
 const pb = new PocketBase(API_URL)
 
