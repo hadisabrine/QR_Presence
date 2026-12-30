@@ -59,3 +59,11 @@ La collection `users` n’autorise pas l’inscription libre. Seul l’administr
 La migration suivante crée `sessions` et `attendance`. Un enseignant peut créer une séance et modifier ses séances; un étudiant ne peut lire qu’une séance ouverte de son groupe. Les écritures de présence directes sont fermées. Le pointage passe par `POST /api/presenceqr/check-in` dans `pb_hooks/`: PocketBase vérifie le rôle, le groupe, l’état de la séance, le code et la plage horaire, puis écrit l’heure serveur. Un index unique bloque une seconde présence du même étudiant à la même séance.
 
 L’adresse du QR doit être joignable depuis le téléphone. Dans `.env`, règle `VITE_PUBLIC_URL` sur l’adresse du poste qui sert Vue sur le réseau local, par exemple `http://192.168.1.20:5173`; règle `VITE_API_URL` sur l’adresse du serveur PocketBase. Redémarre Vite après ces changements. Le code court n’est pas renouvelé automatiquement dans ce MVP.
+
+## Étape 5 : suivi et export
+
+Depuis une séance ouverte, l’enseignant actualise la liste de l’effectif, voit présents/absents, clôture la séance et télécharge une feuille PDF. Le serveur renvoie seulement les étudiants actifs du groupe de la séance. La liste n’est pas encore mise à jour en temps réel automatiquement : l’enseignant utilise le bouton `Actualiser`.
+
+## Limites de la version MVP
+
+La remise complète du cahier des charges nécessite encore les tests automatisés des règles d’accès contre PocketBase, les collections de référentiel (modules/groupes) et leurs associations, l’import CSV, les changements de mot de passe, l’historique étudiant, le temps réel, les justifications, les bilans, le modèle IA entraîné/évalué, la sauvegarde/restauration et l’essai d’installation sur une machine neuve. Le flux ci-dessus doit d’abord être essayé avec une instance PocketBase avant toute donnée réelle.

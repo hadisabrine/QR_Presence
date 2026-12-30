@@ -12,6 +12,8 @@ const saving = ref(false)
 const error = ref('')
 const selected = ref(null)
 const qrImage = ref('')
+const roster = ref([])
+const rosterSession = ref(null)
 const form = ref({ moduleName: '', groupName: '', startsAt: '', endsAt: '' })
 
 async function loadSessions() {
@@ -65,10 +67,67 @@ async function openSession(session) {
     selected.value = updated
     const checkInUrl = `${publicUrl}/pointer/${updated.id}?code=${updated.shortCode}`
     qrImage.value = await QRCode.toDataURL(checkInUrl, { width: 300, margin: 2, errorCorrectionLevel: 'H' })
+    await loadRoster(updated.id)
     await loadSessions()
   } catch (cause) {
     error.value = cause.message
   }
+}
+
+async function loadRoster(sessionId = selected.value?.id) {
+  if (!sessionId) return
+  try {
+    const result = await apiRequest(`/api/presenceqr/sessions/${sessionId}/roster`)
+    rosterSession.value = result.session
+    roster.value = result.students || []
+  } catch (cause) {
+    error.value = cause.message
+  }
+}
+
+async function closeSession() {
+  if (!selected.value) return
+  try {
+    await apiRequest(`/api/collections/sessions/records/${selected.value.id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status: 'closed' }),
+    })
+    selected.value = null
+    await loadSessions()
+  } catch (cause) {
+    error.value = cause.message
+  }
+}
+
+async function exportPdf() {
+  if (!rosterSession.value) return
+  const { jsPDF } = await import('jspdf')
+  const pdf = new jsPDF({ unit: 'mm', format: 'a4' })
+  const session = rosterSession.value
+  const presentCount = roster.value.filter((student) => student.checkedAt).length
+  pdf.setFont('helvetica', 'bold')
+  pdf.setFontSize(17)
+  pdf.text('Feuille de presence', 18, 20)
+  pdf.setFont('helvetica', 'normal')
+  pdf.setFontSize(10)
+  pdf.text(`Module : ${session.moduleName}`, 18, 30)
+  pdf.text(`Groupe : ${session.groupName}`, 18, 36)
+  pdf.text(`Seance : ${formatDate(session.startsAt)}`, 18, 42)
+  pdf.text(`Effectif : ${roster.value.length} | Presents : ${presentCount} | Absents : ${roster.value.length - presentCount}`, 18, 48)
+  pdf.setFont('helvetica', 'bold')
+  pdf.text('Etudiant', 18, 60)
+  pdf.text('Statut', 125, 60)
+  pdf.text('Heure', 155, 60)
+  pdf.setFont('helvetica', 'normal')
+  let y = 68
+  for (const student of roster.value) {
+    if (y > 275) { pdf.addPage(); y = 20 }
+    pdf.text(String(student.name || student.email).slice(0, 50), 18, y)
+    pdf.text(student.checkedAt ? 'Present' : 'Absent', 125, y)
+    if (student.checkedAt) pdf.text(new Date(student.checkedAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }), 155, y)
+    y += 7
+  }
+  pdf.save(`presence-${session.groupName}-${session.id}.pdf`)
 }
 
 function formatDate(value) {
@@ -106,15 +165,18 @@ onMounted(loadSessions)
         <p v-else-if="!sessions.length" class="list-message">Aucune séance pour le moment.</p>
         <article v-for="session in sessions" :key="session.id" class="session-row">
           <div><strong>{{ session.moduleName }}</strong><span>{{ session.groupName }} · {{ formatDate(session.startsAt) }}</span><small>Code : {{ session.shortCode }} · {{ session.status === 'open' ? 'Ouverte' : session.status === 'closed' ? 'Clôturée' : 'À venir' }}</small></div>
-          <button v-if="session.status !== 'open'" class="secondary-button" @click="openSession(session)">Ouvrir</button>
-          <button v-else class="secondary-button" @click="openSession(session)">Afficher QR</button>
+          <button v-if="session.status === 'planned'" class="secondary-button" @click="openSession(session)">Ouvrir</button>
+          <button v-else-if="session.status === 'open'" class="secondary-button" @click="openSession(session)">Afficher QR</button>
+          <small v-else class="closed-label">Clôturée</small>
         </article>
       </section>
     </div>
 
     <section v-if="selected" class="qr-panel">
-      <div><p class="eyebrow">POINTAGE OUVERT</p><h2>{{ selected.moduleName }} · {{ selected.groupName }}</h2><p>Scanne le QR code ou saisis le code court <strong>{{ selected.shortCode }}</strong> sur l’écran de pointage.</p><img :src="qrImage" alt="QR code de pointage de la séance" /></div>
-      <button class="text-button" @click="selected = null">Fermer</button>
+      <div class="qr-content"><div><p class="eyebrow">POINTAGE OUVERT</p><h2>{{ selected.moduleName }} · {{ selected.groupName }}</h2><p>Scanne le QR code ou saisis le code court <strong>{{ selected.shortCode }}</strong> sur l’écran de pointage.</p><img :src="qrImage" alt="QR code de pointage de la séance" /></div>
+        <section class="roster"><div class="roster-heading"><h3>Feuille de présence</h3><button class="secondary-button" @click="loadRoster()">Actualiser</button></div><p class="roster-count">{{ roster.filter((student) => student.checkedAt).length }} présents sur {{ roster.length }}</p><div v-for="student in roster" :key="student.id" class="roster-row"><span>{{ student.name || student.email }}</span><small>{{ student.checkedAt ? `Présent · ${new Date(student.checkedAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : 'Absent' }}</small></div><button class="primary-button export-button" @click="exportPdf">Exporter en PDF</button></section>
+      </div>
+      <div class="qr-actions"><button class="text-button" @click="selected = null">Fermer</button><button class="text-button danger-link" @click="closeSession">Clôturer la séance</button></div>
     </section>
     <small class="api-note">API configurée : {{ getApiUrl() }}</small>
   </main>
