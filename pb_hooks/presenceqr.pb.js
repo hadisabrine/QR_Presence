@@ -197,3 +197,66 @@ routerAdd('POST', '/api/presenceqr/admin/import-users', (e) => {
 
   return e.json(200, { results: result, created: result.filter((item) => item.ok && item.initialPassword).length, rejected: result.filter((item) => !item.ok).length })
 }, $apis.requireAuth())
+
+routerAdd('GET', '/api/presenceqr/sessions/{sessionId}/risk-inputs', (e) => {
+  if (e.auth.get('role') !== 'teacher') {
+    throw new ForbiddenError('La suggestion IA est réservée à l’enseignant.')
+  }
+
+  let session
+  try {
+    session = e.app.findRecordById('sessions', e.request.pathValue('sessionId'))
+  } catch {
+    throw new NotFoundError('Séance introuvable.')
+  }
+  if (session.get('teacher') !== e.auth.id) {
+    throw new ForbiddenError('Tu ne peux consulter que tes propres séances.')
+  }
+
+  const students = e.app.findRecordsByFilter(
+    'users',
+    'role = {:role} && active = true && groupName = {:groupName}',
+    'name',
+    500,
+    0,
+    { role: 'student', groupName: session.get('groupName') }
+  )
+  const previousSessions = e.app.findRecordsByFilter(
+    'sessions',
+    'module = {:moduleId} && group = {:groupId} && startsAt < {:startsAt} && status = {:status}',
+    '-startsAt',
+    8,
+    0,
+    { moduleId: session.get('module'), groupId: session.get('group'), startsAt: session.get('startsAt'), status: 'closed' }
+  )
+  const hour = new Date(session.get('startsAt')).getUTCHours()
+  const features = []
+  for (const student of students) {
+    const history = []
+    for (const previous of previousSessions) {
+      let present = false
+      try {
+        e.app.findFirstRecordByFilter('attendance', 'session = {:sessionId} && student = {:studentId}', { sessionId: previous.id, studentId: student.id })
+        present = true
+      } catch {
+        present = false
+      }
+      history.push(present)
+    }
+    let absenceStreak = 0
+    for (const present of history) {
+      if (present) break
+      absenceStreak++
+    }
+    features.push({
+      id: student.id,
+      name: student.get('name'),
+      recentPresenceRate: history.length ? history.filter(Boolean).length / history.length : 0.5,
+      absenceStreak,
+      slotEarly: hour < 10 ? 1 : 0,
+      slotLate: hour >= 18 ? 1 : 0,
+      historySessions: history.length,
+    })
+  }
+  return e.json(200, { students: features, source: 'local synthetic model features; scores are calculated in the browser' })
+}, $apis.requireAuth())

@@ -1,0 +1,141 @@
+{
+  "trainingSeed": 20261231,
+  "generatorSeeds": {
+    "A": 20261230,
+    "B": 20261231
+  },
+  "settings": {
+    "epochs": 700,
+    "learningRate": 0.08,
+    "batch": "full",
+    "thresholdCandidates": 0.05
+  },
+  "absenceRates": {
+    "generatorA": 0.37166666666666665,
+    "generatorB": 0.3408333333333333
+  },
+  "splitCounts": {
+    "train": 840,
+    "validation": 180,
+    "test": 180
+  },
+  "settingsOnValidation": [
+    {
+      "l2": 0.1,
+      "threshold": 0.4,
+      "metrics": {
+        "tp": 41,
+        "fp": 27,
+        "tn": 86,
+        "fn": 26,
+        "accuracy": 0.7055555555555556,
+        "precision": 0.6029411764705882,
+        "recall": 0.6119402985074627,
+        "specificity": 0.7610619469026548,
+        "f1": 0.6074074074074075
+      }
+    },
+    {
+      "l2": 0,
+      "threshold": 0.35,
+      "metrics": {
+        "tp": 48,
+        "fp": 46,
+        "tn": 67,
+        "fn": 19,
+        "accuracy": 0.6388888888888888,
+        "precision": 0.5106382978723404,
+        "recall": 0.7164179104477612,
+        "specificity": 0.5929203539823009,
+        "f1": 0.5962732919254657
+      }
+    }
+  ],
+  "chosenL2": 0.1,
+  "threshold": 0.4,
+  "testA": {
+    "tp": 29,
+    "fp": 28,
+    "tn": 90,
+    "fn": 33,
+    "accuracy": 0.6611111111111111,
+    "precision": 0.5087719298245614,
+    "recall": 0.46774193548387094,
+    "specificity": 0.7627118644067796,
+    "f1": 0.48739495798319327
+  },
+  "testB": {
+    "tp": 204,
+    "fp": 267,
+    "tn": 524,
+    "fn": 205,
+    "accuracy": 0.6066666666666667,
+    "precision": 0.43312101910828027,
+    "recall": 0.49877750611246946,
+    "specificity": 0.6624525916561315,
+    "f1": 0.4636363636363637
+  },
+  "baseline": {
+    "tp": 0,
+    "fp": 0,
+    "tn": 118,
+    "fn": 62,
+    "accuracy": 0.6555555555555556,
+    "precision": 0,
+    "recall": 0,
+    "specificity": 1,
+    "f1": 0
+  },
+  "variance": {
+    "seeds": 5,
+    "meanF1": 0.5482163577116933,
+    "stdF1": 0.03524714676755881
+  },
+  "errors": [
+    {
+      "id": "synthetic-A-0407",
+      "recentPresenceRate": 0.5,
+      "absenceStreak": 0,
+      "slotEarly": 0,
+      "slotLate": 0,
+      "absentNext": 0,
+      "score": 0.4020950016798968
+    },
+    {
+      "id": "synthetic-A-0037",
+      "recentPresenceRate": 0.875,
+      "absenceStreak": 0,
+      "slotEarly": 0,
+      "slotLate": 1,
+      "absentNext": 1,
+      "score": 0.3767844809081997
+    },
+    {
+      "id": "synthetic-A-0459",
+      "recentPresenceRate": 0.625,
+      "absenceStreak": 0,
+      "slotEarly": 0,
+      "slotLate": 1,
+      "absentNext": 0,
+      "score": 0.45426095604427885
+    },
+    {
+      "id": "synthetic-A-0386",
+      "recentPresenceRate": 1,
+      "absenceStreak": 0,
+      "slotEarly": 0,
+      "slotLate": 0,
+      "absentNext": 1,
+      "score": 0.2618754851019104
+    },
+    {
+      "id": "synthetic-A-1189",
+      "recentPresenceRate": 0.875,
+      "absenceStreak": 0,
+      "slotEarly": 0,
+      "slotLate": 1,
+      "absentNext": 1,
+      "score": 0.3767844809081997
+    }
+  ]
+}

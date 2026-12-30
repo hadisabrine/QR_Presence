@@ -76,10 +76,16 @@ Dans `/administration`, l’administrateur ajoute des groupes et des modules, pu
 
 L’étudiant peut pointer avec le code court depuis son accueil, consulter son historique personnel et changer son mot de passe en fournissant l’ancien. La règle d’accès au profil autorise les requêtes de l’étudiant qui ne modifient ni son nom, ni son e-mail, ni son rôle, ni son groupe, ni son état actif. L’historique ne renvoie que ses propres présences.
 
+## Étape 9 : modèle local d’alerte
+
+`npm run ai:generate` écrit deux jeux de 1 200 lignes synthétiques avec deux règles de génération et graines fixes. `npm run ai:train` entraîne une régression logistique locale, compare deux régularisations sur validation, choisit le seuil sur validation et produit `public/risk-model.json` ainsi que la fiche `ai/reports/model-card.md`. Les métriques comprennent précision, rappel, F1 et matrices de confusion. Le test A est séparé avant le calcul final; B mesure un changement de générateur; cinq découpages donnent une première mesure de variabilité.
+
+Avant une séance planifiée, l’enseignant peut demander une liste à surveiller. Le serveur vérifie qu’il est propriétaire de la séance et calcule des descripteurs à partir des huit dernières séances closes du même module et groupe. Le navigateur applique le petit modèle local; aucun score n’est conservé. Le seuil modifie le nombre de suggestions, mais le nombre de fausses alertes ne peut être connu qu’après la séance. Les résultats synthétiques sont faibles et ne permettent pas d’affirmer une performance sur de vrais étudiants.
+
 ## Tests des contrôles d’accès
 
 Télécharge PocketBase v0.44.0 pour ton système et place l’exécutable dans `pocketbase/` (ce dossier n’est pas versionné). Lance ensuite `npm run test:access`. Le script crée une base temporaire, applique les migrations, démarre PocketBase sur un port libre et supprime cette base à la fin. Sur Windows, le nom attendu est `pocketbase/pocketbase.exe`; tu peux aussi définir `POCKETBASE_BIN` pour pointer vers un autre emplacement. La suite couvre la création de comptes, l’élévation de rôle, l’affectation enseignant/module, le pointage unique, la visibilité des présences et le changement de mot de passe.
 
 ## Limites de la version MVP
 
-La remise complète du cahier des charges nécessite encore les justifications d’absence, les bilans avancés, le modèle IA entraîné/évalué, une fermeture automatique après délai de grâce, les tests de temps réel, la sauvegarde/restauration et l’essai d’installation sur une machine neuve. Le flux ci-dessus doit être essayé sur le réseau de l’école avant toute donnée réelle.
+La remise complète du cahier des charges nécessite encore les justifications d’absence, les bilans avancés, le calcul des fausses alertes après résultats réels, une fermeture automatique après délai de grâce, un test automatisé du canal temps réel, la sauvegarde/restauration, le dossier de justification et l’essai d’installation sur une machine neuve. Le flux ci-dessus doit être essayé sur le réseau de l’école avant toute donnée réelle.

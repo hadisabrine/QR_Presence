@@ -1,0 +1,32 @@
+{
+  "name": "PrésenceQR absence risk demo",
+  "version": 1,
+  "seed": 20261231,
+  "features": [
+    "recentPresenceRate",
+    "absenceStreak",
+    "slotEarly",
+    "slotLate"
+  ],
+  "mean": [
+    0.725297619047619,
+    0.4035714285714286,
+    0.25595238095238093,
+    0.2619047619047619
+  ],
+  "scale": [
+    0.19090145050222854,
+    0.760786940415963,
+    0.43639518745878453,
+    0.4396710788718913
+  ],
+  "weights": [
+    -0.5161073545624235,
+    -0.24416291483270314,
+    0.17142484696919735,
+    -0.03388295454590023,
+    0.164062986910613
+  ],
+  "threshold": 0.4,
+  "description": "Suggestion locale issue de données synthétiques. Ne pas utiliser pour sanctionner ou prendre une décision automatique."
+}

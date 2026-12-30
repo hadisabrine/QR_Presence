@@ -18,6 +18,11 @@ const liveStatus = ref('Connexion au direct…')
 let unsubscribeAttendance = null
 const modules = ref([])
 const groups = ref([])
+const riskItems = ref([])
+const riskSession = ref(null)
+const riskThreshold = ref(0.4)
+const riskError = ref('')
+const riskLoading = ref(false)
 const form = ref({ module: '', group: '', startsAt: '', endsAt: '' })
 
 async function loadSessions() {
@@ -43,6 +48,32 @@ async function loadReference() {
     groups.value = groupResult.items || []
   } catch (cause) {
     error.value = cause.message
+  }
+}
+
+async function loadRisk(session) {
+  riskLoading.value = true
+  riskError.value = ''
+  riskSession.value = session
+  try {
+    const [inputs, modelResponse] = await Promise.all([
+      apiRequest(`/api/presenceqr/sessions/${session.id}/risk-inputs`),
+      fetch('/risk-model.json'),
+    ])
+    if (!modelResponse.ok) throw new Error('Le modèle local est indisponible.')
+    const model = await modelResponse.json()
+    riskItems.value = (inputs.students || []).map((student) => {
+      let z = model.weights[0]
+      model.features.forEach((key, index) => { z += model.weights[index + 1] * ((student[key] - model.mean[index]) / model.scale[index]) })
+      const score = 1 / (1 + Math.exp(-z))
+      return { ...student, score }
+    }).sort((a, b) => b.score - a.score)
+    riskThreshold.value = model.threshold
+  } catch (cause) {
+    riskError.value = cause.message || 'La suggestion est indisponible.'
+    riskItems.value = []
+  } finally {
+    riskLoading.value = false
   }
 }
 
@@ -212,9 +243,18 @@ onBeforeUnmount(() => {
           <button v-if="session.status === 'planned'" class="secondary-button" @click="openSession(session)">Ouvrir</button>
           <button v-else-if="session.status === 'open'" class="secondary-button" @click="openSession(session)">Afficher QR</button>
           <small v-else class="closed-label">Clôturée</small>
+          <button v-if="session.status === 'planned'" class="text-button risk-button" @click="loadRisk(session)">Suggestion IA</button>
         </article>
       </section>
     </div>
+
+    <section v-if="riskSession" class="content-card risk-panel"><div class="card-heading"><div><h2>À surveiller · {{ riskSession.moduleName }} · {{ riskSession.groupName }}</h2><p>Suggestion locale issue de données synthétiques. L’enseignant décide seul de la suite.</p></div><button class="text-button" @click="riskSession = null">Fermer</button></div>
+      <div class="risk-body"><label class="risk-slider">Seuil d’alerte <strong>{{ Math.round(riskThreshold * 100) }} %</strong><input v-model.number="riskThreshold" type="range" min="0.1" max="0.9" step="0.05" /><span>{{ riskItems.filter((item) => item.score >= riskThreshold).length }} étudiant(s) au-dessus du seuil</span></label>
+        <p class="risk-warning">Ce score n’est pas une prédiction fiable pour de vraies promotions. Ne l’utilise jamais pour noter ou sanctionner. Le modèle et ses limites sont décrits dans ai/reports/model-card.md.</p>
+        <p v-if="riskLoading" class="list-message">Calcul local en cours…</p><p v-else-if="riskError" class="session-error" role="alert">{{ riskError }}</p><p v-else-if="!riskItems.length" class="list-message">Aucun étudiant trouvé dans le groupe.</p>
+        <div v-for="student in riskItems.filter((item) => item.score >= riskThreshold)" :key="student.id" class="risk-row"><span>{{ student.name }}</span><strong>{{ Math.round(student.score * 100) }} %</strong><small>{{ student.historySessions }} séance(s) dans l’historique</small></div>
+      </div>
+    </section>
 
     <section v-if="selected" class="qr-panel">
       <div class="qr-content"><div><p class="eyebrow">POINTAGE OUVERT</p><h2>{{ selected.moduleName }} · {{ selected.groupName }}</h2><p>Scanne le QR code ou saisis le code court <strong>{{ selected.shortCode }}</strong> sur l’écran de pointage.</p><img :src="qrImage" alt="QR code de pointage de la séance" /></div>

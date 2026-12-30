@@ -7,7 +7,9 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "test:access": "node --test scripts/access.test.mjs"
+    "test:access": "node --test scripts/access.test.mjs",
+    "ai:generate": "node scripts/generate-ai-data.mjs",
+    "ai:train": "node scripts/train-ai-model.mjs"
   },
   "dependencies": {
     "@vitejs/plugin-vue": "latest",

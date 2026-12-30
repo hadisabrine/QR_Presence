@@ -119,6 +119,11 @@ test('server access rules protect account and attendance data', async () => {
 
     const { response: roster } = await request(`/api/presenceqr/sessions/${session.id}/roster`, { token: otherTeacherToken })
     assert.equal(roster.status, 403, 'a teacher must not read another teacher roster')
+    const { response: riskInputs } = await request(`/api/presenceqr/sessions/${session.id}/risk-inputs`, { token: otherTeacherToken })
+    assert.equal(riskInputs.status, 403, 'a teacher must not read another teacher risk inputs')
+    const ownerRiskInputs = await request(`/api/presenceqr/sessions/${session.id}/risk-inputs`, { token: teacherToken })
+    assert.equal(ownerRiskInputs.response.ok, true)
+    assert.equal(ownerRiskInputs.payload.students.length, 2, 'only the session owner receives the risk inputs for their group')
 
     const { response: passwordChange } = await request(`/api/collections/users/records/${student.id}`, {
       method: 'PATCH', token: studentToken,
