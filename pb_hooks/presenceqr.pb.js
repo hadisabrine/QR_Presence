@@ -120,39 +120,6 @@ cronAdd('presenceqr-close-expired-sessions', '* * * * *', () => {
   }
 })
 
-function parseCsv(text) {
-  const rows = []
-  let row = []
-  let value = ''
-  let quoted = false
-  const input = text.replace(/^\uFEFF/, '')
-
-  for (let i = 0; i < input.length; i++) {
-    const char = input[i]
-    if (quoted && char === '"' && input[i + 1] === '"') {
-      value += '"'
-      i++
-    } else if (char === '"') {
-      quoted = !quoted
-    } else if (!quoted && char === ',') {
-      row.push(value.trim())
-      value = ''
-    } else if (!quoted && (char === '\n' || char === '\r')) {
-      row.push(value.trim())
-      value = ''
-      if (row.some((cell) => cell !== '')) rows.push(row)
-      row = []
-      if (char === '\r' && input[i + 1] === '\n') i++
-    } else {
-      value += char
-    }
-  }
-  row.push(value.trim())
-  if (row.some((cell) => cell !== '')) rows.push(row)
-  if (quoted) throw new BadRequestError('Le fichier CSV contient un guillemet non fermé.')
-  return rows
-}
-
 routerAdd('POST', '/api/presenceqr/admin/import-users', (e) => {
   if (e.auth.get('role') !== 'admin') {
     throw new ForbiddenError('Import réservé à l’administrateur.')
@@ -165,6 +132,38 @@ routerAdd('POST', '/api/presenceqr/admin/import-users', (e) => {
 
   let rows
   try {
+    const parseCsv = (text) => {
+      const parsedRows = []
+      let row = []
+      let value = ''
+      let quoted = false
+      const input = text.replace(/^\uFEFF/, '')
+
+      for (let i = 0; i < input.length; i++) {
+        const char = input[i]
+        if (quoted && char === '"' && input[i + 1] === '"') {
+          value += '"'
+          i++
+        } else if (char === '"') {
+          quoted = !quoted
+        } else if (!quoted && char === ',') {
+          row.push(value.trim())
+          value = ''
+        } else if (!quoted && (char === '\n' || char === '\r')) {
+          row.push(value.trim())
+          value = ''
+          if (row.some((cell) => cell !== '')) parsedRows.push(row)
+          row = []
+          if (char === '\r' && input[i + 1] === '\n') i++
+        } else {
+          value += char
+        }
+      }
+      row.push(value.trim())
+      if (row.some((cell) => cell !== '')) parsedRows.push(row)
+      if (quoted) throw new BadRequestError('Le fichier CSV contient un guillemet non fermé.')
+      return parsedRows
+    }
     rows = parseCsv(body.csv)
   } catch (error) {
     throw new BadRequestError(error.message)

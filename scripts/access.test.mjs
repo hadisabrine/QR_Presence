@@ -84,6 +84,14 @@ test('server access rules protect account and attendance data', async () => {
     const teacherToken = await login('users', 'teacher@example.local', 'TeacherPass12345')
     const studentToken = await login('users', 'student@example.local', 'StudentPass12345')
     const otherTeacherToken = await login('users', 'other@example.local', 'OtherPass12345')
+    const adminToken = await login('users', 'admin@example.local', 'AdminPass12345')
+
+    const csvImport = await request('/api/presenceqr/admin/import-users', {
+      method: 'POST', token: adminToken,
+      body: { csv: 'name,email,group,role\nCSV Teacher,csv-teacher@example.local,,teacher\n' },
+    })
+    assert.equal(csvImport.response.ok, true, JSON.stringify(csvImport.payload))
+    assert.equal(csvImport.payload.created, 1, 'an admin can import a teacher from CSV')
 
     const { response: freeSignup } = await request('/api/collections/users/records', {
       method: 'POST', token: studentToken,
