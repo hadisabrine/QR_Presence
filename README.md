@@ -38,3 +38,9 @@ Chaque incrément doit être vérifié, commité, puis poussé avant de commence
 - Les secrets d’exploitation ne sont jamais livrés au navigateur.
 
 Le document demande aussi un modèle d’assiduité entraîné et évalué, sauvegarde/restauration éprouvée, tests d’accès automatisés, et dossier de justification. Ils restent à construire après le flux MVP.
+
+## Étape 2 : connexion locale
+
+L’interface utilise l’API d’authentification PocketBase à `http://127.0.0.1:8090` par défaut. L’adresse peut être changée avec `VITE_API_URL`. Les comptes ne sont pas créés dans l’écran de connexion. Le champ `role` attendu sur le compte vaut `student`, `teacher` ou `admin`.
+
+Cette étape protège la navigation dans le navigateur et conserve la session PocketBase. Elle ne remplace pas les règles d’accès PocketBase : ne mets pas de données réelles dans l’application avant que les collections et leurs règles serveur soient versionnées et configurées.
