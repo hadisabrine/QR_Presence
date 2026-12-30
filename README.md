@@ -1,0 +1,40 @@
+# PrésenceQR
+
+Application de gestion des présences par QR code, destinée au réseau local de l’école. Interface en français et adaptée aux téléphones.
+
+## État
+
+Étape 1 : socle Vue 3/Vite, écran d’accueil et structure de dépôt. Les données affichées sont des espaces réservés, sans connexion ni stockage réel.
+
+Le cahier des charges fourni vise une équipe de cinq sur quatre semaines. Pour une réalisation individuelle en une journée, le plan ci-dessous priorise une démonstration MVP; les exigences de déploiement sur le réseau de l’école, d’exploitation éprouvée et de dossier complet demandent des validations qui ne peuvent pas être simulées par le code seul.
+
+## Démarrer
+
+Prérequis : Node.js et npm.
+
+```bash
+npm install
+npm run dev
+```
+
+Pour construire les fichiers statiques : `npm run build`.
+
+## Incréments Git prévus
+
+1. `chore: initialize Vue app and project guide` — base Vue et interface de départ (en cours).
+2. `feat: add local authentication and role guards` — comptes locaux, rôles, navigation protégée.
+3. `feat: add class sessions and QR check-in` — création/ouverture/clôture de séance, QR et code court, pointage côté serveur.
+4. `feat: add attendance roster and PDF export` — suivi de séance et feuille de présence.
+5. `docs: add local deployment and security evidence` — couverture des accès, procédure d’installation et limites démontrées.
+
+Chaque incrément doit être vérifié, commité, puis poussé avant de commencer le suivant. Aucun remote Git n’est configuré pour ce dépôt pour le moment.
+
+## Contraintes reprises du cahier des charges
+
+- Service local, sans dépendance à un service cloud ni ressource chargée depuis Internet en production.
+- Pas d’inscription libre; comptes et rôles gérés par l’administration.
+- Les autorisations sont appliquées côté serveur, y compris pour lecture, écriture et événements temps réel.
+- L’heure du pointage est définie côté serveur; l’étudiant ne peut pointer que pour lui-même, une fois, sur une séance ouverte de son groupe.
+- Les secrets d’exploitation ne sont jamais livrés au navigateur.
+
+Le document demande aussi un modèle d’assiduité entraîné et évalué, sauvegarde/restauration éprouvée, tests d’accès automatisés, et dossier de justification. Ils restent à construire après le flux MVP.
