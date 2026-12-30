@@ -12,6 +12,7 @@
   "dependencies": {
     "@vitejs/plugin-vue": "latest",
     "jspdf": "^4.2.1",
+    "pocketbase": "^0.30.0",
     "qrcode": "^1.5.4",
     "vite": "latest",
     "vue": "latest",

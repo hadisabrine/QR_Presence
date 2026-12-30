@@ -1,8 +1,8 @@
 <script setup>
 import QRCode from 'qrcode'
-import { onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { apiRequest, getApiUrl, getAuth } from './auth'
+import { apiRequest, getApiUrl, getAuth, getPocketBaseClient } from './auth'
 
 const router = useRouter()
 const publicUrl = import.meta.env.VITE_PUBLIC_URL || window.location.origin
@@ -14,6 +14,8 @@ const selected = ref(null)
 const qrImage = ref('')
 const roster = ref([])
 const rosterSession = ref(null)
+const liveStatus = ref('Connexion au direct…')
+let unsubscribeAttendance = null
 const modules = ref([])
 const groups = ref([])
 const form = ref({ module: '', group: '', startsAt: '', endsAt: '' })
@@ -86,9 +88,24 @@ async function openSession(session) {
     const checkInUrl = `${publicUrl}/pointer/${updated.id}?code=${updated.shortCode}`
     qrImage.value = await QRCode.toDataURL(checkInUrl, { width: 300, margin: 2, errorCorrectionLevel: 'H' })
     await loadRoster(updated.id)
+    await subscribeToAttendance(updated.id)
     await loadSessions()
   } catch (cause) {
     error.value = cause.message
+  }
+}
+
+async function subscribeToAttendance(sessionId) {
+  if (unsubscribeAttendance) await unsubscribeAttendance()
+  const pb = getPocketBaseClient()
+  try {
+    unsubscribeAttendance = await pb.collection('attendance').subscribe('*', () => {
+      liveStatus.value = 'Liste mise à jour en direct'
+      loadRoster(sessionId)
+    }, { filter: pb.filter('session = {:sessionId}', { sessionId }) })
+    liveStatus.value = 'Suivi en direct actif'
+  } catch {
+    liveStatus.value = 'Direct indisponible · utilise Actualiser'
   }
 }
 
@@ -111,6 +128,10 @@ async function closeSession() {
       body: JSON.stringify({ status: 'closed' }),
     })
     selected.value = null
+    if (unsubscribeAttendance) {
+      await unsubscribeAttendance()
+      unsubscribeAttendance = null
+    }
     await loadSessions()
   } catch (cause) {
     error.value = cause.message
@@ -155,6 +176,9 @@ function formatDate(value) {
 onMounted(async () => {
   await Promise.all([loadSessions(), loadReference()])
 })
+onBeforeUnmount(() => {
+  if (unsubscribeAttendance) unsubscribeAttendance()
+})
 </script>
 
 <template>
@@ -194,7 +218,7 @@ onMounted(async () => {
 
     <section v-if="selected" class="qr-panel">
       <div class="qr-content"><div><p class="eyebrow">POINTAGE OUVERT</p><h2>{{ selected.moduleName }} · {{ selected.groupName }}</h2><p>Scanne le QR code ou saisis le code court <strong>{{ selected.shortCode }}</strong> sur l’écran de pointage.</p><img :src="qrImage" alt="QR code de pointage de la séance" /></div>
-        <section class="roster"><div class="roster-heading"><h3>Feuille de présence</h3><button class="secondary-button" @click="loadRoster()">Actualiser</button></div><p class="roster-count">{{ roster.filter((student) => student.checkedAt).length }} présents sur {{ roster.length }}</p><div v-for="student in roster" :key="student.id" class="roster-row"><span>{{ student.name || student.email }}</span><small>{{ student.checkedAt ? `Présent · ${new Date(student.checkedAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : 'Absent' }}</small></div><button class="primary-button export-button" @click="exportPdf">Exporter en PDF</button></section>
+        <section class="roster"><div class="roster-heading"><h3>Feuille de présence</h3><button class="secondary-button" @click="loadRoster()">Actualiser</button></div><p class="live-status"><span class="server-dot"></span>{{ liveStatus }}</p><p class="roster-count">{{ roster.filter((student) => student.checkedAt).length }} présents sur {{ roster.length }}</p><div v-for="student in roster" :key="student.id" class="roster-row"><span>{{ student.name || student.email }}</span><small>{{ student.checkedAt ? `Présent · ${new Date(student.checkedAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : 'Absent' }}</small></div><button class="primary-button export-button" @click="exportPdf">Exporter en PDF</button></section>
       </div>
       <div class="qr-actions"><button class="text-button" @click="selected = null">Fermer</button><button class="text-button danger-link" @click="closeSession">Clôturer la séance</button></div>
     </section>

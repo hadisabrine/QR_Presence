@@ -1,5 +1,8 @@
+import PocketBase from 'pocketbase'
+
 const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8090'
 const STORAGE_KEY = 'presenceqr-auth'
+const pb = new PocketBase(API_URL)
 
 function readStoredAuth() {
   try {
@@ -12,6 +15,7 @@ function readStoredAuth() {
 }
 
 let currentAuth = readStoredAuth()
+if (currentAuth) pb.authStore.save(currentAuth.token, currentAuth.record)
 
 export function getAuth() {
   return currentAuth
@@ -24,35 +28,25 @@ export function getRole() {
 export function signOut() {
   currentAuth = null
   localStorage.removeItem(STORAGE_KEY)
+  pb.authStore.clear()
 }
 
 export async function signIn(identity, password) {
-  let response
   try {
-    response = await fetch(`${API_URL}/api/collections/users/auth-with-password`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ identity, password }),
-    })
-  } catch {
-    throw new Error('Le serveur local ne répond pas. Vérifie qu’il est démarré.')
-  }
-
-  if (!response.ok) {
-    if (response.status === 400 || response.status === 401) {
-      throw new Error('Identifiant ou mot de passe incorrect.')
+    const auth = await pb.collection('users').authWithPassword(identity, password)
+    if (!['student', 'teacher', 'admin'].includes(auth.record?.role)) {
+      pb.authStore.clear()
+      throw new Error('Ce compte ne possède pas de rôle autorisé.')
     }
+    currentAuth = auth
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(auth))
+    return auth
+  } catch (cause) {
+    if (cause.message === 'Ce compte ne possède pas de rôle autorisé.') throw cause
+    if (!cause.status) throw new Error('Le serveur local ne répond pas. Vérifie qu’il est démarré.')
+    if (cause.status === 400 || cause.status === 401) throw new Error('Identifiant ou mot de passe incorrect.')
     throw new Error('Connexion impossible. Réessaie dans un instant.')
   }
-
-  const auth = await response.json()
-  if (!['student', 'teacher', 'admin'].includes(auth.record?.role)) {
-    throw new Error('Ce compte ne possède pas de rôle autorisé.')
-  }
-
-  currentAuth = auth
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(auth))
-  return auth
 }
 
 export function isAuthenticated() {
@@ -80,4 +74,8 @@ export async function apiRequest(path, options = {}) {
 
 export function getApiUrl() {
   return API_URL
+}
+
+export function getPocketBaseClient() {
+  return pb
 }

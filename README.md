@@ -62,7 +62,7 @@ L’adresse du QR doit être joignable depuis le téléphone. Dans `.env`, règl
 
 ## Étape 5 : suivi et export
 
-Depuis une séance ouverte, l’enseignant actualise la liste de l’effectif, voit présents/absents, clôture la séance et télécharge une feuille PDF. Le serveur renvoie seulement les étudiants actifs du groupe de la séance. La liste n’est pas encore mise à jour en temps réel automatiquement : l’enseignant utilise le bouton `Actualiser`.
+Depuis une séance ouverte, l’enseignant voit présents/absents, clôture la séance et télécharge une feuille PDF. Le serveur renvoie seulement les étudiants actifs du groupe de la séance. La liste s’actualise via la souscription PocketBase; le bouton `Actualiser` reste disponible en secours.
 
 ## Étape 6 : import des comptes
 
@@ -78,8 +78,8 @@ L’étudiant peut pointer avec le code court depuis son accueil, consulter son 
 
 ## Tests des contrôles d’accès
 
-Télécharge PocketBase v0.44.0 pour ton système et place l’exécutable dans `pocketbase/` (ce dossier n’est pas versionné). Lance ensuite `npm run test:access`. Le script crée une base temporaire, applique les migrations, démarre PocketBase sur un port libre et supprime cette base à la fin. Sur Windows, le nom attendu est `pocketbase/pocketbase.exe`; tu peux aussi définir `POCKETBASE_BIN` pour pointer vers un autre emplacement.
+Télécharge PocketBase v0.44.0 pour ton système et place l’exécutable dans `pocketbase/` (ce dossier n’est pas versionné). Lance ensuite `npm run test:access`. Le script crée une base temporaire, applique les migrations, démarre PocketBase sur un port libre et supprime cette base à la fin. Sur Windows, le nom attendu est `pocketbase/pocketbase.exe`; tu peux aussi définir `POCKETBASE_BIN` pour pointer vers un autre emplacement. La suite couvre la création de comptes, l’élévation de rôle, l’affectation enseignant/module, le pointage unique, la visibilité des présences et le changement de mot de passe.
 
 ## Limites de la version MVP
 
-La remise complète du cahier des charges nécessite encore les tests automatisés des règles d’accès contre PocketBase, les collections de référentiel (modules/groupes) et leurs associations, l’import CSV, les changements de mot de passe, l’historique étudiant, le temps réel, les justifications, les bilans, le modèle IA entraîné/évalué, la sauvegarde/restauration et l’essai d’installation sur une machine neuve. Le flux ci-dessus doit d’abord être essayé avec une instance PocketBase avant toute donnée réelle.
+La remise complète du cahier des charges nécessite encore les justifications d’absence, les bilans avancés, le modèle IA entraîné/évalué, une fermeture automatique après délai de grâce, les tests de temps réel, la sauvegarde/restauration et l’essai d’installation sur une machine neuve. Le flux ci-dessus doit être essayé sur le réseau de l’école avant toute donnée réelle.
