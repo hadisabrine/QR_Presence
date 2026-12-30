@@ -6,5 +6,6 @@ import './auth.css'
 import './sessions.css'
 import './admin.css'
 import './reference.css'
+import './student.css'
 
 createApp(App).use(router).mount('#app')

@@ -8,7 +8,9 @@ routerAdd('POST', '/api/presenceqr/check-in', (e) => {
 
   let session
   try {
-    session = e.app.findRecordById('sessions', body.sessionId)
+    session = body.sessionId
+      ? e.app.findRecordById('sessions', body.sessionId)
+      : e.app.findFirstRecordByData('sessions', 'shortCode', body.shortCode)
   } catch {
     throw new NotFoundError('Séance introuvable.')
   }
