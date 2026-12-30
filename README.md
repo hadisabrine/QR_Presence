@@ -64,6 +64,10 @@ L’adresse du QR doit être joignable depuis le téléphone. Dans `.env`, règl
 
 Depuis une séance ouverte, l’enseignant actualise la liste de l’effectif, voit présents/absents, clôture la séance et télécharge une feuille PDF. Le serveur renvoie seulement les étudiants actifs du groupe de la séance. La liste n’est pas encore mise à jour en temps réel automatiquement : l’enseignant utilise le bouton `Actualiser`.
 
+## Étape 6 : import des comptes
+
+L’administrateur peut importer un CSV depuis `/administration`. En-têtes acceptés : `name,email,group,role` ou `nom,adresse e-mail,groupe,rôle`. Le rôle est facultatif et vaut `student` par défaut. Un groupe est exigé pour chaque étudiant. Le rapport donne un motif par ligne refusée et un mot de passe initial uniquement pour les comptes nouvellement créés; remets-le à la personne puis protège/supprime le rapport.
+
 ## Limites de la version MVP
 
 La remise complète du cahier des charges nécessite encore les tests automatisés des règles d’accès contre PocketBase, les collections de référentiel (modules/groupes) et leurs associations, l’import CSV, les changements de mot de passe, l’historique étudiant, le temps réel, les justifications, les bilans, le modèle IA entraîné/évalué, la sauvegarde/restauration et l’essai d’installation sur une machine neuve. Le flux ci-dessus doit d’abord être essayé avec une instance PocketBase avant toute donnée réelle.

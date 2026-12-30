@@ -3,6 +3,7 @@ import DashboardView from './DashboardView.vue'
 import LoginView from './LoginView.vue'
 import { getRole, isAuthenticated } from './auth'
 import SessionsView from './SessionsView.vue'
+import AdminView from './AdminView.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -12,7 +13,7 @@ const router = createRouter({
     { path: '/etudiant', name: 'student', component: () => import('./RoleHomeView.vue'), meta: { roles: ['student'] } },
     { path: '/pointer/:sessionId', name: 'check-in', component: () => import('./CheckInView.vue'), meta: { roles: ['student'] } },
     { path: '/seances', name: 'sessions', component: SessionsView, meta: { roles: ['teacher'] } },
-    { path: '/administration', name: 'admin', component: () => import('./RoleHomeView.vue'), meta: { roles: ['admin'] } },
+    { path: '/administration', name: 'admin', component: AdminView, meta: { roles: ['admin'] } },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })

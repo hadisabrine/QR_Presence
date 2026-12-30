@@ -89,3 +89,109 @@ routerAdd('GET', '/api/presenceqr/sessions/{sessionId}/roster', (e) => {
     })),
   })
 }, $apis.requireAuth())
+
+function parseCsv(text) {
+  const rows = []
+  let row = []
+  let value = ''
+  let quoted = false
+  const input = text.replace(/^\uFEFF/, '')
+
+  for (let i = 0; i < input.length; i++) {
+    const char = input[i]
+    if (quoted && char === '"' && input[i + 1] === '"') {
+      value += '"'
+      i++
+    } else if (char === '"') {
+      quoted = !quoted
+    } else if (!quoted && char === ',') {
+      row.push(value.trim())
+      value = ''
+    } else if (!quoted && (char === '\n' || char === '\r')) {
+      row.push(value.trim())
+      value = ''
+      if (row.some((cell) => cell !== '')) rows.push(row)
+      row = []
+      if (char === '\r' && input[i + 1] === '\n') i++
+    } else {
+      value += char
+    }
+  }
+  row.push(value.trim())
+  if (row.some((cell) => cell !== '')) rows.push(row)
+  if (quoted) throw new BadRequestError('Le fichier CSV contient un guillemet non fermé.')
+  return rows
+}
+
+routerAdd('POST', '/api/presenceqr/admin/import-users', (e) => {
+  if (e.auth.get('role') !== 'admin') {
+    throw new ForbiddenError('Import réservé à l’administrateur.')
+  }
+  const body = new DynamicModel({ csv: '' })
+  e.bindBody(body)
+  if (!body.csv || body.csv.length > 2_000_000) {
+    throw new BadRequestError('Le fichier CSV est vide ou dépasse 2 Mo.')
+  }
+
+  let rows
+  try {
+    rows = parseCsv(body.csv)
+  } catch (error) {
+    throw new BadRequestError(error.message)
+  }
+  if (rows.length < 2) throw new BadRequestError('Le CSV doit contenir une en-tête et au moins une ligne.')
+
+  const aliases = { nom: 'name', name: 'name', email: 'email', 'adresse e-mail': 'email', 'adresse email': 'email', groupe: 'group', group: 'group', role: 'role', 'rôle': 'role' }
+  const headers = rows[0].map((cell) => aliases[cell.trim().toLowerCase()] || cell.trim().toLowerCase())
+  const required = ['name', 'email']
+  const missing = required.filter((header) => !headers.includes(header))
+  if (missing.length) throw new BadRequestError(`Colonnes manquantes : ${missing.join(', ')}`)
+  const index = Object.fromEntries(headers.map((header, position) => [header, position]))
+  const result = []
+
+  for (let i = 1; i < rows.length; i++) {
+    const cells = rows[i]
+    const rowNumber = i + 1
+    const name = (cells[index.name] || '').trim()
+    const email = (cells[index.email] || '').trim().toLowerCase()
+    const groupName = (cells[index.group] || '').trim()
+    const role = (cells[index.role] || 'student').trim().toLowerCase() || 'student'
+
+    if (!name || !email || !email.includes('@')) {
+      result.push({ row: rowNumber, ok: false, email, message: 'Nom ou adresse e-mail invalide.' })
+      continue
+    }
+    if (!['student', 'teacher', 'admin'].includes(role)) {
+      result.push({ row: rowNumber, ok: false, email, message: 'Rôle attendu : student, teacher ou admin.' })
+      continue
+    }
+    if (role === 'student' && !groupName) {
+      result.push({ row: rowNumber, ok: false, email, message: 'Le groupe est obligatoire pour un étudiant.' })
+      continue
+    }
+
+    try {
+      let record
+      let initialPassword = ''
+      try {
+        record = e.app.findFirstRecordByData('users', 'email', email)
+      } catch {
+        record = new Record(e.app.findCollectionByNameOrId('users'))
+        initialPassword = $security.randomString(20)
+        record.set('email', email)
+        record.set('password', initialPassword)
+        record.set('passwordConfirm', initialPassword)
+      }
+      record.set('name', name)
+      record.set('groupName', groupName)
+      record.set('role', role)
+      record.set('active', true)
+      e.app.save(record)
+      result.push({ row: rowNumber, ok: true, email, role, initialPassword, message: initialPassword ? 'Compte créé.' : 'Compte mis à jour.' })
+    } catch {
+      result.push({ row: rowNumber, ok: false, email, message: 'La ligne n’a pas pu être enregistrée. Vérifie les doublons et les champs.' })
+    }
+  }
+
+  return e.json(200, { results: result, created: result.filter((item) => item.ok && item.initialPassword).length, rejected: result.filter((item) => !item.ok).length })
+}, $apis.requireAuth())
