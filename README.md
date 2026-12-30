@@ -44,3 +44,12 @@ Le document demande aussi un modèle d’assiduité entraîné et évalué, sauv
 L’interface utilise l’API d’authentification PocketBase à `http://127.0.0.1:8090` par défaut. L’adresse peut être changée avec `VITE_API_URL`. Les comptes ne sont pas créés dans l’écran de connexion. Le champ `role` attendu sur le compte vaut `student`, `teacher` ou `admin`.
 
 Cette étape protège la navigation dans le navigateur et conserve la session PocketBase. Elle ne remplace pas les règles d’accès PocketBase : ne mets pas de données réelles dans l’application avant que les collections et leurs règles serveur soient versionnées et configurées.
+
+### Démarrage du backend
+
+1. Télécharge l’exécutable PocketBase pour ton système depuis le site officiel et place-le dans un dossier local `pocketbase/` (l’exécutable n’est pas versionné dans Git).
+2. Depuis le dossier du projet, démarre-le avec `pocketbase/pocketbase serve --http=127.0.0.1:8090` (sur Windows, utilise `pocketbase\pocketbase.exe serve --http=127.0.0.1:8090`). Les migrations `pb_migrations/` s’appliquent au démarrage.
+3. Crée le compte superutilisateur PocketBase pour l’exploitation, puis dans son tableau de bord crée un premier compte dans `users` avec `role=admin` et `active=true`. Le compte superutilisateur ne sert jamais à se connecter à PrésenceQR.
+4. Lance le client avec `npm run dev` dans un second terminal.
+
+La collection `users` n’autorise pas l’inscription libre. Seul l’administrateur de l’application peut créer, modifier ou désactiver les comptes. Chaque utilisateur peut lire son propre profil; l’administrateur peut lire les profils pour l’administration. Les accès au serveur n’ont pas encore été prouvés par une suite automatisée.
