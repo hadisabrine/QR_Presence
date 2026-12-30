@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getAuth, signOut } from './auth'
-import uca from './assets/uca.png'
+import Icon from './Icon.vue'
 
 defineProps({ section: { type: String, default: '' } })
 
@@ -14,14 +14,14 @@ const initials = computed(() => accountName.value.split(/\s+/).filter(Boolean).s
 const roleLabel = computed(() => ({ admin: 'Administrateur', teacher: 'Enseignant', student: 'Étudiant' })[role.value] || 'Utilisateur')
 const navigation = computed(() => {
   if (role.value === 'teacher') return [
-    { label: 'Tableau de bord', path: '/', icon: '⌂' },
-    { label: 'Séances', path: '/seances', icon: '▦' },
+    { label: 'Tableau de bord', path: '/', icon: 'home' },
+    { label: 'Séances', path: '/seances', icon: 'calendar' },
   ]
   if (role.value === 'admin') return [
-    { label: 'Administration', path: '/administration', icon: '⌂' },
+    { label: 'Administration', path: '/administration', icon: 'home' },
   ]
   return [
-    { label: 'Mon espace', path: '/etudiant', icon: '◉' },
+    { label: 'Mon espace', path: '/etudiant', icon: 'users' },
   ]
 })
 
@@ -34,14 +34,14 @@ function logout() {
 <template>
   <div class="app-shell">
     <aside class="app-sidebar">
-      <span class="app-uca"><img :src="uca" alt="Université Cadi Ayyad" /></span>
       <RouterLink class="app-brand" to="/" aria-label="PrésenceQR accueil">
+        <span class="app-logo-qr"><Icon name="qr" /></span>
         <span class="app-brand-name">présence<span>QR</span></span>
       </RouterLink>
       <p class="app-sidebar-label">ESPACE {{ roleLabel.toUpperCase() }}</p>
       <nav class="app-nav" aria-label="Navigation principale">
         <RouterLink v-for="item in navigation" :key="item.path" :to="item.path" :class="['app-nav-link', { active: route.path === item.path }]">
-          <span class="app-nav-icon" aria-hidden="true">{{ item.icon }}</span>
+          <span class="app-nav-icon" aria-hidden="true"><Icon :name="item.icon" /></span>
           <span>{{ item.label }}</span>
         </RouterLink>
       </nav>
@@ -49,7 +49,7 @@ function logout() {
       <div class="app-sidebar-profile">
         <span class="app-avatar">{{ initials }}</span>
         <div class="app-user-meta"><strong>{{ accountName }}</strong><small>{{ roleLabel }}</small></div>
-        <button class="app-logout" type="button" aria-label="Déconnexion" title="Déconnexion" @click="logout">↪</button>
+        <button class="app-logout" type="button" aria-label="Déconnexion" title="Déconnexion" @click="logout"><Icon name="logout" /></button>
       </div>
     </aside>
 

@@ -3,7 +3,7 @@ import QRCode from 'qrcode'
 import { computed, onMounted, ref } from 'vue'
 import { apiRequest, getAuth } from './auth'
 import AppShell from './AppShell.vue'
-import ecole from './assets/ecole.webp'
+import Icon from './Icon.vue'
 
 const publicUrl = import.meta.env.VITE_PUBLIC_URL || window.location.origin
 const accountName = computed(() => getAuth()?.record?.name || 'enseignant')
@@ -59,17 +59,17 @@ onMounted(async () => {
 <template>
   <AppShell section="Tableau de bord">
     <div class="dash">
-      <section class="banner" :style="{ '--photo': `url(${ecole})` }">
-        <h1>Bienvenue sur PrésenceQR</h1>
-        <p>Bonjour {{ accountName }}. Gérez vos séances et suivez les présences grâce aux QR codes.</p>
-      </section>
+      <header class="head">
+        <h1>Tableau de bord</h1>
+        <p>Bonjour {{ accountName }}.</p>
+      </header>
       <p v-if="error" class="login-error" role="alert">{{ error }}</p>
 
       <section class="kpis" aria-label="Résumé">
-        <article class="panel"><i>▦</i><div><span>Séances aujourd’hui</span><b>{{ loading || error ? '…' : today }}</b></div></article>
-        <article class="panel"><i class="o">✓</i><div><span>Présences totales</span><b>{{ loading || error ? '…' : attendance.length }}</b></div></article>
-        <article class="panel"><i>♙</i><div><span>Groupes suivis</span><b>{{ loading || error ? '…' : groupCount }}</b></div></article>
-        <article class="panel"><i class="g">◷</i><div><span>Arrivées à l’heure</span><b>{{ onTime === null ? '—' : onTime + ' %' }}</b></div></article>
+        <article class="panel"><i><Icon name="calendar" /></i><div><span>Séances aujourd’hui</span><b>{{ loading || error ? '…' : today }}</b></div></article>
+        <article class="panel"><i><Icon name="check" /></i><div><span>Présences totales</span><b>{{ loading || error ? '…' : attendance.length }}</b></div></article>
+        <article class="panel"><i><Icon name="users" /></i><div><span>Groupes suivis</span><b>{{ loading || error ? '…' : groupCount }}</b></div></article>
+        <article class="panel"><i><Icon name="clock" /></i><div><span>Arrivées à l’heure</span><b>{{ onTime === null ? '—' : onTime + ' %' }}</b></div></article>
       </section>
 
       <section class="row">

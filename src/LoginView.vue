@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { signIn } from './auth'
-import ecole from './assets/ecole.webp'
+import Icon from './Icon.vue'
 import logo from './assets/ensa-logo.png'
 
 const route = useRoute()
@@ -29,14 +29,11 @@ async function submit() {
 
 <template>
   <main class="login-page">
+    <header class="login-head"><span class="app-logo-qr"><Icon name="qr" /></span>présence<span>QR</span></header>
     <section class="login-card">
-      <aside class="login-visual" :style="{ '--photo': `url(${ecole})` }">
-        <h2>présence<span>QR</span></h2>
-        <p>Un scan suffit pour pointer votre présence.</p>
-      </aside>
       <div class="login-form-panel">
         <img class="login-logo" :src="logo" alt="École Nationale des Sciences Appliquées de Safi" />
-        <h1>Bienvenue</h1>
+        <h1>Connexion à présenceQR</h1>
         <p class="login-copy">Connecte-toi avec le compte fourni par l’administration de ton établissement.</p>
         <form class="login-form" @submit.prevent="submit">
           <label for="identity">Adresse e-mail</label>
